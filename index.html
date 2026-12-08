@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Stickman Fight Online 1 vs 1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #edf0f3;
+        --panel: #ffffff;
+        --panel-2: #e3e8ee;
+        --ink: #14181f;
+        --ink-soft: #4a5462;
+        --line: #c9d2dc;
+        --accent: #d92332;
+        --accent-ink: #ffffff;
+        --gold: #e9a13b;
+        --teal: #0e9594;
+        --arena-edge: #14181f;
+        --shadow: 0 10px 30px rgba(20, 24, 31, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0e14;
+          --panel: #151a24;
+          --panel-2: #1d2432;
+          --ink: #eef2f7;
+          --ink-soft: #9aa7b8;
+          --line: #2b3547;
+          --accent: #f03847;
+          --gold: #f2b04e;
+          --teal: #2ec4b6;
+          --arena-edge: #000000;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 14px 14px 28px; }
+      h1, h2, h3, .disp { font-family: "Bricolage Grotesque", "Public Sans", sans-serif; }
+      .mono { font-family: "IBM Plex Mono", monospace; }
+
+      /* ---------- Character select ---------- */
+      .topbar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
+      .topbar h1 { font-size: clamp(26px, 5vw, 40px); font-weight: 800; letter-spacing: -.01em; margin: 0; line-height: 1.02; }
+      .topbar h1 .red { color: var(--accent); }
+      .topbar p { margin: 0; color: var(--ink-soft); font-size: 14px; max-width: 420px; }
+
+      .modes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+      .mode-btn {
+        flex: 1 1 150px; min-height: 52px; padding: 10px 14px; cursor: pointer;
+        background: var(--panel); color: var(--ink); border: 2px solid var(--line);
+        border-radius: 12px; text-align: left; font: inherit;
+      }
+      .mode-btn b { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: 17px; font-weight: 800; }
+      .mode-btn span { font-size: 12.5px; color: var(--ink-soft); }
+      .mode-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--panel); box-shadow: inset 0 0 0 1px var(--accent); }
+      .mode-btn[aria-pressed="true"] b { color: var(--accent); }
+
+      .online-note {
+        border: 2px dashed var(--gold); border-radius: 12px; padding: 12px 14px;
+        background: var(--panel); font-size: 14px; line-height: 1.55; margin-bottom: 14px;
+      }
+      .online-note b { font-family: "Bricolage Grotesque", sans-serif; }
+      .online-note[hidden] { display: none; }
+
+      /* ---------- Panel online (peer-to-peer) ---------- */
+      .online-panel { border: 2px solid var(--teal); border-radius: 14px; padding: 14px; background: var(--panel); margin-bottom: 14px; box-shadow: var(--shadow); }
+      .online-panel[hidden] { display: none; }
+      .online-panel h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+      .online-panel p { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; }
+      .online-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+      .online-row .btn { border-color: var(--line); }
+      .online-row .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .code-input {
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 19px; letter-spacing: .3em; text-transform: uppercase;
+        width: 170px; min-height: 46px; padding: 8px 10px 8px 16px; border-radius: 12px; border: 2px solid var(--line);
+        background: var(--panel); color: var(--ink); text-align: center;
+      }
+      .room-code {
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: clamp(30px, 8vw, 44px); letter-spacing: .28em;
+        text-align: center; padding: 10px 6px 6px 14px; border: 2px dashed var(--teal); border-radius: 12px; margin: 10px 0 4px;
+        color: var(--teal); user-select: all;
+      }
+      .net-status { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; margin-top: 10px; }
+      .net-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--gold); flex: 0 0 auto; }
+      .net-dot.ok { background: #28a745; }
+      .net-dot.err { background: var(--accent); }
+      .net-status span { color: var(--ink-soft); font-weight: 400; }
+
+      .select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 720px) { .select-grid { grid-template-columns: 1fr; } }
+      .side-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
+      .side-panel h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; }
+      .side-panel h2 .tag { font-size: 11px; font-family: "IBM Plex Mono", monospace; font-weight: 600; vertical-align: middle; padding: 3px 8px; border-radius: 999px; background: var(--panel-2); color: var(--ink-soft); margin-left: 6px; }
+      .side-panel .sub { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
+
+      .char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .char-card {
+        cursor: pointer; font: inherit; text-align: left; color: var(--ink);
+        background: var(--panel-2); border: 2px solid transparent; border-radius: 14px;
+        padding: 10px; min-height: 44px; display: flex; flex-direction: column; gap: 2px;
+      }
+      .char-card canvas { width: 100%; height: 104px; display: block; }
+      .char-card .cname { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 17px; letter-spacing: .02em; }
+      .char-card .crole { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+      .char-card .cult { font-size: 12px; margin-top: 4px; }
+      .char-card .cult b { color: var(--accent); }
+      .char-card[aria-pressed="true"] { border-color: var(--accent); background: var(--panel); box-shadow: 0 0 0 1px var(--accent); }
+      .stats { margin-top: 8px; display: grid; gap: 4px; }
+      .stat { display: grid; grid-template-columns: 62px 1fr 26px; align-items: center; gap: 8px; font-size: 11px; font-family: "IBM Plex Mono", monospace; color: var(--ink-soft); }
+      .stat .bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+      .stat .bar i { display: block; height: 100%; border-radius: 99px; }
+
+      .fight-setup { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; margin-top: 14px; }
+      .diff-box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+      .diff-box label { font-size: 13px; font-weight: 700; }
+      .diff-box select { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); min-height: 40px; }
+      .start-btn {
+        flex: 1 1 220px; min-height: 58px; border: 0; border-radius: 14px; cursor: pointer;
+        background: var(--accent); color: var(--accent-ink);
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 21px; letter-spacing: .04em;
+        box-shadow: 0 8px 22px rgba(217, 35, 50, .35);
+      }
+      .start-btn:active { transform: translateY(1px); }
+
+      .help { margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+      .help h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+      .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; font-size: 13.5px; }
+      @media (max-width: 640px) { .help-grid { grid-template-columns: 1fr; } }
+      .help-grid div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+      .help-grid div:last-child { border-bottom: 0; }
+      kbd { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600; background: var(--panel-2); border: 1px solid var(--line); border-bottom-width: 2.5px; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+      .help p.note { font-size: 13px; color: var(--ink-soft); line-height: 1.55; margin: 10px 0 0; }
+
+      /* ---------- Fight screen ---------- */
+      #screen-fight[hidden], #screen-select[hidden] { display: none; }
+      .hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start; margin-bottom: 8px; }
+      .hud .who { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+      .hud .who .wins { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink-soft); letter-spacing: 2px; }
+      .hud .right .who { flex-direction: row-reverse; }
+      .hpbar { height: 18px; border-radius: 7px; background: var(--panel-2); border: 2px solid var(--arena-edge); overflow: hidden; position: relative; }
+      .hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(180deg, #57d977, #28a745); transition: width .12s linear; }
+      .hpbar i.low { background: linear-gradient(180deg, #ff7a59, #d92332); }
+      .hpbar .ghost { position: absolute; inset: 0; background: rgba(255, 213, 79, .75); z-index: -0; }
+      .ultbar { height: 9px; border-radius: 99px; background: var(--panel-2); border: 1.5px solid var(--arena-edge); overflow: hidden; margin-top: 4px; }
+      .ultbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #f2b04e); transition: width .1s linear; }
+      .ultbar.full i { animation: ultpulse .6s ease-in-out infinite alternate; }
+      @keyframes ultpulse { from { filter: brightness(1); } to { filter: brightness(1.7); } }
+      .ult-label { font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--ink-soft); margin-top: 2px; }
+      .hud .right .ult-label { text-align: right; }
+      .timer {
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 30px; line-height: 1;
+        background: var(--panel); border: 2px solid var(--arena-edge); border-radius: 12px; padding: 7px 12px 5px; text-align: center; min-width: 74px;
+      }
+      .timer small { display: block; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 9.5px; letter-spacing: .14em; color: var(--ink-soft); margin-top: 2px; }
+      .timer.danger { color: var(--accent); }
+
+      .arena-wrap { position: relative; border-radius: 16px; overflow: hidden; border: 2px solid var(--arena-edge); box-shadow: var(--shadow); background: #1a2233; }
+      canvas#game { display: block; width: 100%; aspect-ratio: 16 / 9; touch-action: none; }
+      .arena-banner {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+        background: rgba(8, 10, 16, .55); color: #fff; text-align: center; padding: 16px;
+      }
+      .arena-banner[hidden] { display: none; }
+      .arena-banner .big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(26px, 6vw, 44px); line-height: 1.05; }
+      .arena-banner .small { font-size: 14px; opacity: .85; }
+      .arena-banner .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+      .btn {
+        min-height: 46px; padding: 10px 20px; border-radius: 12px; border: 2px solid transparent; cursor: pointer;
+        font: inherit; font-weight: 700; font-size: 15px; background: var(--panel); color: var(--ink);
+      }
+      .btn.primary { background: var(--accent); color: #fff; }
+      .btn.ghost { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.4); }
+
+      .fight-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .fight-actions .btn { background: var(--panel); border-color: var(--line); flex: 0 1 auto; }
+
+      /* Touch controls */
+      .touch-controls { display: none; margin-top: 12px; gap: 10px; justify-content: space-between; align-items: flex-end; user-select: none; -webkit-user-select: none; }
+      body.fighting .touch-controls.on { display: flex; }
+      .tc-group { display: flex; gap: 8px; align-items: flex-end; }
+      .tc-btn {
+        width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer;
+        background: var(--panel); color: var(--ink); font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 19px;
+        display: flex; align-items: center; justify-content: center; touch-action: none; padding: 0;
+      }
+      .tc-btn:active, .tc-btn.held { background: var(--panel-2); border-color: var(--accent); color: var(--accent); }
+      .tc-btn.action { width: 66px; height: 66px; font-size: 12.5px; letter-spacing: .02em; border-radius: 18px; }
+      .tc-btn.action.punch { background: #f6c453; border-color: #b97f14; color: #3d2a00; }
+      .tc-btn.action.kick { background: #4cc9f0; border-color: #1d7fa8; color: #062a3a; }
+      .tc-btn.action.ult { background: var(--accent); border-color: #8f1220; color: #fff; }
+      .tc-btn.action.ult:disabled { opacity: .38; }
+      .tc-btn.action:active { filter: brightness(1.15); }
+      @media (max-width: 560px) {
+        .tc-btn { width: 54px; height: 54px; }
+        .tc-btn.action { width: 60px; height: 60px; font-size: 11.5px; }
+        .timer { font-size: 24px; min-width: 60px; padding: 6px 8px 4px; }
+        .hud .who { font-size: 13px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ultbar.full i { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ================= SELECT SCREEN ================= -->
+      <section id="screen-select">
+        <div class="topbar">
+          <h1>STICKMAN <span class="red">FIGHT</span> 1 vs 1</h1>
+          <p>Pilih mode dan karakter, lalu bertarung — sendiri lawan CPU, berdua 1 layar, atau online lawan teman di perangkat lain pakai kode room. Menang 2 ronde untuk jadi juara. Mundur = guard, meter penuh = ultimate.</p>
+        </div>
+
+        <div class="modes" role="group" aria-label="Mode permainan">
+          <button type="button" class="mode-btn" id="mode-cpu" aria-pressed="true">
+            <b>VS CPU</b><span>Lawan komputer — bisa diatur tingkat kesulitannya</span>
+          </button>
+          <button type="button" class="mode-btn" id="mode-2p" aria-pressed="false">
+            <b>2 Pemain — 1 Layar</b><span>Berdua di perangkat yang sama, dua set tombol</span>
+          </button>
+          <button type="button" class="mode-btn" id="mode-online" aria-pressed="false">
+            <b>Online — 2 Perangkat</b><span>Duel lawan teman di HP / laptop lain pakai kode room</span>
+          </button>
+        </div>
+
+        <div class="online-panel" id="online-panel" hidden>
+          <h3>Main Online — Kode Room</h3>
+          <p>Koneksi antar-perangkat berjalan langsung (peer-to-peer via WebRTC). Satu orang <b>buat room</b> dan membagikan kodenya, temanmu membuka halaman ini di perangkatnya, memilih mode Online, lalu <b>gabung pakai kode itu</b>. Pilih dulu karaktermu di panel Pemain 1 di bawah — pertandingan mulai otomatis begitu lawan tersambung.</p>
+          <div class="online-row">
+            <button type="button" class="btn primary" id="btn-host">Buat Room</button>
+            <input class="code-input" id="join-code" maxlength="4" placeholder="KODE" autocomplete="off" autocapitalize="characters" aria-label="Kode room untuk gabung" />
+            <button type="button" class="btn" id="btn-join">Gabung Room</button>
+            <button type="button" class="btn" id="btn-leave" hidden>Putuskan</button>
+          </div>
+          <div class="room-code" id="room-code" hidden>····</div>
+          <div class="net-status"><span class="net-dot" id="net-dot"></span><div id="net-status">Belum terhubung. Buat room atau gabung pakai kode temanmu.</div></div>
+        </div>
+
+        <div class="select-grid">
+          <div class="side-panel">
+            <h2>Pemain 1 <span class="tag" id="p1-tag">W A D + J K L</span></h2>
+            <p class="sub">Karakter kamu. Di HP, kamu yang memegang tombol sentuh.</p>
+            <div class="char-grid" id="grid-p1"></div>
+          </div>
+          <div class="side-panel">
+            <h2><span id="p2-title">Lawan CPU</span> <span class="tag" id="p2-tag">KOMPUTER</span></h2>
+            <p class="sub" id="p2-sub">Karakter yang dipakai komputer.</p>
+            <div class="char-grid" id="grid-p2"></div>
+          </div>
+        </div>
+
+        <div class="fight-setup">
+          <div class="diff-box" id="diff-box">
+            <label for="diff">Kesulitan CPU</label>
+            <select id="diff">
+              <option value="easy">Mudah</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Sulit</option>
+            </select>
+          </div>
+          <button type="button" class="start-btn" id="btn-start">MULAI BERTARUNG</button>
+        </div>
+
+        <div class="help">
+          <h3>Cara Main &amp; Moveset</h3>
+          <div class="help-grid">
+            <div><span>Maju / Mundur (Pemain 1)</span><span><kbd>D</kbd> <kbd>A</kbd></span></div>
+            <div><span>Maju / Mundur (Pemain 2)</span><span><kbd>→</kbd> <kbd>←</kbd></span></div>
+            <div><span>Lompat (Pemain 1)</span><span><kbd>W</kbd></span></div>
+            <div><span>Lompat (Pemain 2)</span><span><kbd>↑</kbd></span></div>
+            <div><span>Tinju — cepat, damage kecil (P1 / P2)</span><span><kbd>J</kbd> <kbd>,</kbd></span></div>
+            <div><span>Tendang — lambat, damage besar (P1 / P2)</span><span><kbd>K</kbd> <kbd>.</kbd></span></div>
+            <div><span>Ultimate — meter harus penuh (P1 / P2)</span><span><kbd>L</kbd> <kbd>/</kbd></span></div>
+            <div><span>Guard</span><span>tahan tombol <b>mundur</b></span></div>
+          </div>
+          <p class="note">Menahan arah <b>mundur</b> (menjauhi lawan) membuat karaktermu guard: damage yang masuk berkurang 85% dan tidak terpental, tapi tetap ada chip damage kecil. Meter ultimate terisi setiap kamu memukul atau dipukul. Di HP, tombol sentuh muncul otomatis saat pertandingan dimulai — kiri untuk gerak &amp; lompat, kanan untuk tinju, tendang, dan ultimate. <b>Mode online:</b> kedua pemain membuka halaman ini di perangkat masing-masing dan memilih mode Online; tuan rumah membuat room dan membagikan kode 4 hurufnya, tamu gabung dengan kode itu. Selama online, perangkat tuan rumah yang menjalankan pertandingan dan perangkat tamu mengirim input — jadi koneksi internet kedua pihak harus aktif.</p>
+        </div>
+      </section>
+
+      <!-- ================= FIGHT SCREEN ================= -->
+      <section id="screen-fight" hidden>
+        <div class="hud">
+          <div class="left">
+            <div class="who"><span id="hud-p1-name">RONIN</span><span class="wins" id="hud-p1-wins">○ ○</span></div>
+            <div class="hpbar"><i id="hp-p1"></i></div>
+            <div class="ultbar" id="ultbar-p1"><i id="ult-p1"></i></div>
+            <div class="ult-label" id="ultlabel-p1">ULTIMATE — 0%</div>
+          </div>
+          <div class="timer" id="timer">99<small>RONDE <span id="round-num">1</span></small></div>
+          <div class="right">
+            <div class="who"><span id="hud-p2-name">NINJA</span><span class="wins" id="hud-p2-wins">○ ○</span></div>
+            <div class="hpbar"><i id="hp-p2"></i></div>
+            <div class="ultbar" id="ultbar-p2"><i id="ult-p2"></i></div>
+            <div class="ult-label" id="ultlabel-p2">ULTIMATE — 0%</div>
+          </div>
+        </div>
+
+        <div class="arena-wrap">
+          <canvas id="game" width="960" height="540" aria-label="Arena pertarungan stickman"></canvas>
+          <div class="arena-banner" id="banner" hidden>
+            <div class="big" id="banner-title">RONIN MENANG!</div>
+            <div class="small" id="banner-sub">Skor akhir 2 — 0</div>
+            <div class="row">
+              <button type="button" class="btn primary" id="btn-rematch">Tanding Ulang</button>
+              <button type="button" class="btn ghost" id="btn-change">Ganti Karakter</button>
+            </div>
+          </div>
+          <div class="arena-banner" id="pause-banner" hidden>
+            <div class="big">JEDA</div>
+            <div class="row">
+              <button type="button" class="btn primary" id="btn-resume">Lanjut Main</button>
+              <button type="button" class="btn ghost" id="btn-quit2">Ganti Karakter</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-controls" id="touch-controls">
+          <div class="tc-group">
+            <button type="button" class="tc-btn" data-tc="left" aria-label="Mundur / guard">◀</button>
+            <button type="button" class="tc-btn" data-tc="jump" aria-label="Lompat">▲</button>
+            <button type="button" class="tc-btn" data-tc="right" aria-label="Maju">▶</button>
+          </div>
+          <div class="tc-group">
+            <button type="button" class="tc-btn action punch" data-tc="punch">TINJU</button>
+            <button type="button" class="tc-btn action kick" data-tc="kick">TENDANG</button>
+            <button type="button" class="tc-btn action ult" data-tc="ult" id="tc-ult">ULTI</button>
+          </div>
+        </div>
+
+        <div class="fight-actions">
+          <button type="button" class="btn" id="btn-pause">Jeda</button>
+          <button type="button" class="btn" id="btn-restart">Ulang Match</button>
+          <button type="button" class="btn" id="btn-quit">Ganti Karakter</button>
+        </div>
+      </section>
+
+    </main>
+
+    <script>
+    'use strict';
+    /* ==================== DATA KARAKTER ==================== */
+    var CHARS = [
+      { id:'ronin', name:'RONIN', role:'Seimbang · Pedang', color:'#e63946', dark:'#8f1220', accent:'#ffd166',
+        hp:100, speed:4.6, punch:7, kick:11, ultDmg:26, scale:1.0, ultType:'dash',
+        ultName:'Tebasan Zanmai', desc:'Dash menerjang dengan tebasan pedang besar.' },
+      { id:'ninja', name:'NINJA', role:'Cepat · Lincah', color:'#0e9594', dark:'#075e5d', accent:'#a7f3ea',
+        hp:88, speed:5.7, punch:5, kick:9, ultDmg:24, scale:0.97, ultType:'multi',
+        ultName:'Seribu Bayangan', desc:'Tiga serangan bayangan bertubi-tubi.' },
+      { id:'brute', name:'BRUTE', role:'Kekuatan · Tahan Banting', color:'#e07b24', dark:'#8a4a0e', accent:'#ffe1b3',
+        hp:128, speed:3.8, punch:10, kick:15, ultDmg:32, scale:1.14, ultType:'slam',
+        ultName:'Hantaman Bumi', desc:'Menghantam tanah — gelombang kejut di sekitarnya.' },
+      { id:'volt', name:'VOLT', role:'Petir · Jarak Jauh', color:'#7c3aed', dark:'#4c1d95', accent:'#facc15',
+        hp:92, speed:5.0, punch:6, kick:10, ultDmg:28, scale:1.0, ultType:'bolt',
+        ultName:'Sambaran Petir', desc:'Menembakkan petir lurus ke arah lawan.' }
+    ];
+    function charById(id){ for (var i=0;i<CHARS.length;i++) if (CHARS[i].id===id) return CHARS[i]; return CHARS[0]; }
+    function statPct(v, max){ return Math.max(8, Math.min(100, Math.round(v/max*100))); }
+
+    /* ==================== STATE PILIHAN ==================== */
+    var mode = 'cpu';               // 'cpu' | '2p'
+    var selP1 = 'ronin', selP2 = 'ninja';
+
+    var $ = function(id){ return document.getElementById(id); };
+
+    function buildGrid(gridId, selectedId, onPick){
+      var grid = $(gridId); grid.innerHTML = '';
+      CHARS.forEach(function(c){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'char-card'; b.dataset.char = c.id;
+        b.setAttribute('aria-pressed', c.id===selectedId ? 'true' : 'false');
+        var spd = statPct(c.speed, 6), pwr = statPct((c.punch + c.kick)/2, 13), hpp = statPct(c.hp, 130);
+        b.innerHTML =
+          '<canvas width="180" height="120" aria-hidden="true"></canvas>' +
+          '<span class="cname" style="color:' + c.color + '">' + c.name + '</span>' +
+          '<span class="crole">' + c.role + ' · HP ' + c.hp + '</span>' +
+          '<span class="cult">Ultimate: <b>' + c.ultName + '</b> — ' + c.desc + '</span>' +
+          '<span class="stats">' +
+            '<span class="stat"><span>CEPAT</span><span class="bar"><i style="width:' + spd + '%;background:' + c.color + '"></i></span><span>' + c.speed.toFixed(1) + '</span></span>' +
+            '<span class="stat"><span>POWER</span><span class="bar"><i style="width:' + pwr + '%;background:' + c.color + '"></i></span><span>' + Math.round((c.punch + c.kick)/2) + '</span></span>' +
+            '<span class="stat"><span>HP</span><span class="bar"><i style="width:' + hpp + '%;background:' + c.color + '"></i></span><span>' + c.hp + '</span></span>' +
+          '</span>';
+        b.addEventListener('click', function(){ onPick(c.id); });
+        grid.appendChild(b);
+        drawPreview(b.querySelector('canvas'), c);
+      });
+    }
+    function refreshGrids(){
+      buildGrid('grid-p1', selP1, function(id){ selP1 = id; refreshGrids(); blip(660, .05); });
+      buildGrid('grid-p2', selP2, function(id){ selP2 = id; refreshGrids(); blip(660, .05); });
+    }
+
+    /* Pose stickman statis untuk preview kartu */
+    function drawPreview(cv, c){
+      var x = cv.getContext('2d');
+      x.clearRect(0, 0, cv.width, cv.height);
+      var f = { char:c, x:90, feetY:112, face:1, state:'idle', walkPh:0, atkT:0, flash:0, guarding:false, ko:false, t:900 };
+      drawStick(x, f, 900);
+    }
+
+    /* ==================== MODE ==================== */
+    function setMode(m){
+      mode = m;
+      $('online-panel').hidden = m !== 'online';
+      $('mode-cpu').setAttribute('aria-pressed', m==='cpu' ? 'true':'false');
+      $('mode-2p').setAttribute('aria-pressed', m==='2p' ? 'true':'false');
+      $('mode-online').setAttribute('aria-pressed', m==='online' ? 'true':'false');
+      var two = m === '2p', onl = m === 'online';
+      $('p2-title').textContent = onl ? 'Lawan Online' : (two ? 'Pemain 2' : 'Lawan CPU');
+      $('p2-tag').textContent = onl ? 'PERANGKAT LAIN' : (two ? '← → ↑ + , . /' : 'KOMPUTER');
+      $('p2-sub').textContent = onl ? 'Di mode online, karakter lawan ditentukan dari perangkat lawan — pilihan di sini dipakai kalau kamu yang jadi tuan rumah dan lawan belum menentukan.' : (two ? 'Karakter pemain kedua — main berdua di keyboard / layar yang sama.' : 'Karakter yang dipakai komputer.');
+      $('diff-box').style.opacity = (two || onl) ? '.4' : '1';
+      $('diff').disabled = two || onl;
+      $('btn-start').textContent = onl ? 'MULAI — TUNGGU LAWAN TERSAMBUNG' : 'MULAI BERTARUNG';
+    }
+    $('mode-cpu').addEventListener('click', function(){ setMode('cpu'); });
+    $('mode-2p').addEventListener('click', function(){ setMode('2p'); });
+    $('mode-online').addEventListener('click', function(){ setMode('online'); });
+
+    /* ==================== AUDIO (synth kecil) ==================== */
+    var AC = null;
+    function audio(){ if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+    function blip(freq, dur, type, vol){
+      var ac = audio(); if (!ac) return;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || .06, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + (dur || .08));
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (dur || .08));
+    }
+    function noiseHit(heavy){
+      var ac = audio(); if (!ac) return;
+      var len = ac.sampleRate * (heavy ? .16 : .08);
+      var buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var g = ac.createGain(); g.gain.value = heavy ? .22 : .12;
+      var fl = ac.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value = heavy ? 700 : 1400;
+      src.connect(fl); fl.connect(g); g.connect(ac.destination); src.start();
+    }
+
+    /* ==================== ENGINE GAME ==================== */
+    var W = 960, H = 540, GROUND = 452;
+    var canvas = $('game'), ctx = canvas.getContext('2d');
+
+    function makeFighter(charId, x, isP1){
+      var c = charById(charId);
+      return {
+        char: c, isP1: isP1, x: x, feetY: GROUND, vy: 0, vx: 0, face: isP1 ? 1 : -1,
+        hp: c.hp, maxHp: c.hp, ult: 0, wins: 0,
+        state: 'idle', walkPh: 0, guarding: false, ko: false,
+        atk: null, atkHitDone: false, hitstun: 0, flash: 0, ultStage: 0,
+        input: { left:false, right:false, jump:false, punch:false, kick:false, ult:false },
+        prev:  { left:false, right:false, jump:false, punch:false, kick:false, ult:false },
+        ai: { nextThink: 0, plan: 'approach', planT: 0, blockT: 0 }
+      };
+    }
+
+    var P1 = null, P2 = null;
+    var match = { phase:'idle', phaseT:0, round:1, timeLeft:99, freeze:0, shake:0, winner:null };
+    var particles = [], projectiles = [], floaters = [], rings = [];
+    var running = false, paused = false, lastTs = 0, rafId = null;
+
+    var DIFF = {
+      easy:   { react: 340, aggro: .45, blockChance: .18, ultSmart: .4, err: .35 },
+      normal: { react: 210, aggro: .65, blockChance: .38, ultSmart: .75, err: .18 },
+      hard:   { react: 110, aggro: .85, blockChance: .6,  ultSmart: 1,  err: .06 }
+    };
+
+    function resetRound(){
+      [P1, P2].forEach(function(f){
+        f.hp = f.maxHp; f.ult = Math.min(f.ult, 40); f.vy = 0; f.vx = 0; f.feetY = GROUND;
+        f.atk = null; f.hitstun = 0; f.flash = 0; f.ko = false; f.guarding = false; f.state = 'idle';
+      });
+      P1.x = 300; P2.x = 660; P1.face = 1; P2.face = -1;
+      particles = []; projectiles = []; floaters = []; rings = [];
+      match.timeLeft = 99; match.phase = 'intro'; match.phaseT = 0; match.freeze = 0;
+    }
+    function startMatch(){
+      P1 = makeFighter(selP1, 300, true);
+      P2 = makeFighter(selP2, 660, false);
+      match.round = 1; match.winner = null;
+      $('banner').hidden = true; $('pause-banner').hidden = true;
+      resetRound();
+      updateHudNames();
+      showFightScreen();
+      if (mode === 'online' && net.role === 'host' && net.conn && net.conn.open) {
+        try { net.conn.send({ type:'start', p1: selP1, p2: selP2 }); } catch(e){}
+      }
+      paused = false; running = true; lastTs = 0;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+    function updateHudNames(){
+      if (mode === 'online') {
+        var meHost = net.role !== 'guest';
+        $('hud-p1-name').textContent = P1.char.name + (meHost ? ' (KAMU)' : ' (LAWAN)');
+        $('hud-p2-name').textContent = P2.char.name + (meHost ? ' (LAWAN)' : ' (KAMU)');
+        return;
+      }
+      $('hud-p1-name').textContent = P1.char.name + (mode==='cpu' ? ' (KAMU)' : ' (P1)');
+      $('hud-p2-name').textContent = P2.char.name + (mode==='cpu' ? ' (CPU)' : ' (P2)');
+    }
+    function showFightScreen(){
+      $('screen-select').hidden = true;
+      $('screen-fight').hidden = false;
+      document.body.classList.add('fighting');
+      var touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+      $('touch-controls').classList.toggle('on', touch);
+      window.scrollTo(0, 0);
+    }
+    function showSelectScreen(){
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      $('screen-fight').hidden = true;
+      $('screen-select').hidden = false;
+      document.body.classList.remove('fighting');
+      window.scrollTo(0, 0);
+    }
+
+    /* ---------- Input keyboard ---------- */
+    var keys = {};
+    var KEYMAP = {
+      KeyA:'p1.left', KeyD:'p1.right', KeyW:'p1.jump', KeyJ:'p1.punch', KeyK:'p1.kick', KeyL:'p1.ult',
+      ArrowLeft:'p2.left', ArrowRight:'p2.right', ArrowUp:'p2.jump', Comma:'p2.punch', Period:'p2.kick', Slash:'p2.ult',
+      Numpad1:'p2.punch', Numpad2:'p2.kick', Numpad3:'p2.ult'
+    };
+    window.addEventListener('keydown', function(e){
+      if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); audio(); }
+      if (e.code === 'KeyP' && running) togglePause();
+    });
+    window.addEventListener('keyup', function(e){
+      if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = false; e.preventDefault(); }
+    });
+
+    /* ---------- Input sentuh (khusus Pemain 1) ---------- */
+    var tc = { left:false, right:false, jump:false, punch:false, kick:false, ult:false };
+    document.querySelectorAll('[data-tc]').forEach(function(btn){
+      var k = btn.getAttribute('data-tc');
+      function on(e){ e.preventDefault(); audio(); tc[k] = true; btn.classList.add('held'); }
+      function off(e){ e.preventDefault(); tc[k] = false; btn.classList.remove('held'); }
+      btn.addEventListener('pointerdown', on);
+      btn.addEventListener('pointerup', off);
+      btn.addEventListener('pointerleave', off);
+      btn.addEventListener('pointercancel', off);
+      btn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    });
+
+    function gatherInputs(){
+      if (!P1) return;
+      P1.input.left  = !!(keys['p1.left']  || tc.left);
+      P1.input.right = !!(keys['p1.right'] || tc.right);
+      P1.input.jump  = !!(keys['p1.jump']  || tc.jump);
+      P1.input.punch = !!(keys['p1.punch'] || tc.punch);
+      P1.input.kick  = !!(keys['p1.kick']  || tc.kick);
+      P1.input.ult   = !!(keys['p1.ult']   || tc.ult);
+      if (mode === '2p') {
+        P2.input.left  = !!keys['p2.left'];
+        P2.input.right = !!keys['p2.right'];
+        P2.input.jump  = !!keys['p2.jump'];
+        P2.input.punch = !!keys['p2.punch'];
+        P2.input.kick  = !!keys['p2.kick'];
+        P2.input.ult   = !!keys['p2.ult'];
+      } else if (mode === 'online') {
+        /* Host: P2 dikendalikan input yang dikirim lawan lewat koneksi P2P */
+        P2.input.left  = !!net.remoteInput.left;
+        P2.input.right = !!net.remoteInput.right;
+        P2.input.jump  = !!net.remoteInput.jump;
+        P2.input.punch = !!net.remoteInput.punch;
+        P2.input.kick  = !!net.remoteInput.kick;
+        P2.input.ult   = !!net.remoteInput.ult;
+      } else {
+        aiControl(P2, P1);
+      }
+    }
+    function pressed(f, k){ return f.input[k] && !f.prev[k]; }
+
+    /* ---------- AI ---------- */
+    function aiControl(f, foe){
+      var d = DIFF[$('diff').value] || DIFF.normal;
+      var inp = f.input;
+      inp.left = inp.right = inp.jump = inp.punch = inp.kick = inp.ult = false;
+      if (match.phase !== 'fight' || f.ko) return;
+      var now = performance.now();
+      var dist = Math.abs(foe.x - f.x);
+      var toward = foe.x > f.x ? 'right' : 'left';
+      var away = foe.x > f.x ? 'left' : 'right';
+
+      if (f.hitstun > 0) return;
+
+      /* Reaksi block: lawan sedang menyerang & dekat */
+      if (foe.atk && dist < 190 && Math.random() < d.blockChance + .25) f.ai.blockT = now + 200;
+      if (now < f.ai.blockT) { inp[away] = true; return; }
+
+      if (now >= f.ai.nextThink) {
+        f.ai.nextThink = now + d.react * (0.7 + Math.random() * 0.7);
+        var r = Math.random();
+        if (f.ult >= 100 && dist < (f.char.ultType === 'bolt' ? 700 : 240) && r < d.ultSmart) f.ai.plan = 'ult';
+        else if (dist > 120) f.ai.plan = r < d.aggro ? 'approach' : (r < .9 ? 'approach' : 'retreat');
+        else if (dist > 78) f.ai.plan = r < .75 ? 'instep' : 'kick';
+        else f.ai.plan = r < .55 ? 'punch' : (r < .8 ? 'kick' : (r < .9 ? 'jumpin' : 'retreat'));
+        if (Math.random() < d.err) f.ai.plan = 'idle';
+        f.ai.planT = now + 260 + Math.random() * 240;
+      }
+      if (now > f.ai.planT && f.ai.plan !== 'approach') f.ai.plan = dist > 100 ? 'approach' : 'punch';
+
+      switch (f.ai.plan) {
+        case 'approach': inp[toward] = true; break;
+        case 'instep': inp[toward] = true; if (dist <= 84) inp.kick = true; break;
+        case 'retreat': inp[away] = true; break;
+        case 'punch': inp.punch = true; break;
+        case 'kick': inp.kick = true; break;
+        case 'ult': inp.ult = true; f.ai.plan = 'approach'; break;
+        case 'jumpin': inp.jump = true; inp[toward] = true; if (dist < 100) inp.kick = true; break;
+      }
+    }
+
+    /* ---------- Fisika & serangan ---------- */
+    var ATK = {
+      punch: { dur: 230, activeAt: 70,  range: 86,  kb: 3.2, stun: 170, freeze: 35 },
+      kick:  { dur: 400, activeAt: 150, range: 104, kb: 5.5, stun: 300, freeze: 55 },
+      ult:   { dur: 620, activeAt: 230, range: 120, kb: 9,   stun: 550, freeze: 90 }
+    };
+
+    function startAttack(f, type){
+      f.atk = { type: type, t: 0 };
+      f.atkHitDone = false; f.ultStage = 0;
+      if (type === 'ult') { f.ult = 0; blip(f.char.id==='volt' ? 220 : 140, .3, 'sawtooth', .1); match.shake = Math.max(match.shake, 4); }
+      else blip(type === 'kick' ? 300 : 420, .06, 'square', .04);
+    }
+
+    function spawnHit(x, y, color, n, power){
+      for (var i=0;i<n;i++){
+        var a = Math.random()*Math.PI*2, s = (1 + Math.random()*3.4) * (power || 1);
+        particles.push({ x:x, y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 1, life: 260 + Math.random()*220, t:0, color: color, r: 2 + Math.random()*3 });
+      }
+    }
+    function addFloater(x, y, text, color){ floaters.push({ x:x, y:y, text:text, color:color, t:0, life:800 }); }
+
+    function applyHit(att, def, dmg, spec){
+      var midY = def.feetY - 74 * def.char.scale;
+      if (def.guarding && def.feetY >= GROUND) {
+        var chip = Math.max(1, Math.round(dmg * .15));
+        def.hp -= chip;
+        def.vx = att.face * spec.kb * .3;
+        spawnHit(def.x + att.face * 26, midY, '#cfd8e3', 8, .7);
+        addFloater(def.x, def.feetY - 138 * def.char.scale, 'GUARD -' + chip, '#9fb4c8');
+        blip(180, .07, 'square', .07);
+        def.ult = Math.min(100, def.ult + 6);
+      } else {
+        def.hp -= dmg;
+        def.hitstun = spec.stun;
+        def.atk = null;
+        def.vx = att.face * spec.kb;
+        if (def.feetY >= GROUND && spec.type === 'kick') def.vy = -3.4;
+        def.flash = 110;
+        spawnHit(def.x - att.face * 10, midY, att.char.accent, spec.type === 'ult' ? 30 : 13, spec.type === 'ult' ? 1.7 : 1);
+        addFloater(def.x, def.feetY - 138 * def.char.scale, '-' + dmg, spec.type === 'ult' ? '#f2b04e' : '#ffffff');
+        noiseHit(spec.type !== 'punch');
+        att.ult = Math.min(100, att.ult + dmg * .95);
+        def.ult = Math.min(100, def.ult + dmg * .55);
+      }
+      match.freeze = Math.max(match.freeze, spec.freeze);
+      if (spec.type === 'ult' || spec.type === 'kick') match.shake = Math.max(match.shake, spec.type === 'ult' ? 11 : 5);
+      if (def.hp <= 0) { def.hp = 0; def.ko = true; }
+    }
+
+    function resolveAttack(att, def){
+      var spec0 = ATK[att.atk.type];
+      var spec = { dur:spec0.dur, activeAt:spec0.activeAt, range:spec0.range, kb:spec0.kb, stun:spec0.stun, freeze:spec0.freeze, type:att.atk.type };
+      var dx = (def.x - att.x) * att.face;
+      var dy = Math.abs(def.feetY - att.feetY);
+      var c = att.char;
+
+      if (att.atk.type === 'punch' || att.atk.type === 'kick') {
+        if (att.atkHitDone || att.atk.t < spec.activeAt) return;
+        att.atkHitDone = true;
+        if (dx > -14 && dx < spec.range && dy < 84) applyHit(att, def, att.atk.type === 'punch' ? c.punch : c.kick, spec);
+        return;
+      }
+      /* --- Ultimate per karakter --- */
+      if (c.ultType === 'bolt') {
+        if (!att.atkHitDone && att.atk.t >= spec.activeAt) {
+          att.atkHitDone = true;
+          projectiles.push({ x: att.x + att.face * 34, y: att.feetY - 80 * c.scale, vx: att.face * 13.5, owner: att, dmg: c.ultDmg, t: 0 });
+          blip(880, .18, 'sawtooth', .09);
+        }
+      } else if (c.ultType === 'dash') {
+        att.vx = att.face * 13;
+        if (!att.atkHitDone && att.atk.t >= 130 && dx > -16 && dx < 118 && dy < 90) {
+          att.atkHitDone = true; spec.kb = 10;
+          applyHit(att, def, c.ultDmg, spec);
+        }
+      } else if (c.ultType === 'slam') {
+        if (!att.atkHitDone && att.atk.t >= spec.activeAt) {
+          att.atkHitDone = true;
+          rings.push({ x: att.x, y: GROUND, r: 10, t: 0 });
+          match.shake = 13;
+          noiseHit(true);
+          if (Math.abs(def.x - att.x) < 185 && def.feetY >= GROUND - 4) applyHit(att, def, c.ultDmg, spec);
+        }
+      } else if (c.ultType === 'multi') {
+        var stages = [170, 320, 470];
+        if (att.ultStage < 3 && att.atk.t >= stages[att.ultStage]) {
+          att.ultStage++;
+          att.x += att.face * 16;
+          spawnHit(att.x + att.face * 30, att.feetY - 74, c.accent, 10, 1);
+          blip(520 + att.ultStage * 90, .07, 'square', .07);
+          if (dx > -16 && dx < 122 && dy < 90) { var s2 = { dur:spec.dur, activeAt:0, range:122, kb:2.6, stun:200, freeze:40, type:'ult' }; applyHit(att, def, Math.round(c.ultDmg/3), s2); }
+        }
+      }
+    }
+
+    function updateFighter(f, foe, dt){
+      var inp = f.input, c = f.char;
+      var onGround = f.feetY >= GROUND;
+
+      if (f.flash > 0) f.flash -= dt;
+      if (f.ko) { f.vx *= .86; f.x += f.vx; clampX(f); f.prev = Object.assign({}, inp); return; }
+
+      if (f.hitstun > 0) {
+        f.hitstun -= dt;
+        f.vx *= .84; f.x += f.vx;
+        applyGravity(f, dt);
+        clampX(f);
+        f.prev = Object.assign({}, inp);
+        return;
+      }
+
+      /* Facing otomatis ke lawan (saat tidak menyerang) */
+      if (!f.atk) f.face = foe.x >= f.x ? 1 : -1;
+
+      /* Guard = tahan arah mundur */
+      var awayHeld = (f.face === 1 && inp.left) || (f.face === -1 && inp.right);
+      f.guarding = awayHeld && onGround && !f.atk;
+
+      /* Gerak horizontal */
+      var mv = 0;
+      if (!f.atk || !onGround) {
+        if (inp.left) mv -= 1;
+        if (inp.right) mv += 1;
+      }
+      var spd = c.speed * (f.guarding ? .45 : 1);
+      if (f.atk && f.atk.type === 'ult' && c.ultType === 'dash') { /* vx diatur resolveAttack */ }
+      else f.vx = mv * spd;
+      f.x += f.vx;
+      if (mv !== 0 && onGround) f.walkPh += dt * .028 * (f.guarding ? .5 : 1);
+
+      /* Lompat */
+      if (pressed(f, 'jump') && onGround && !f.atk) { f.vy = -13.8; blip(500, .06, 'sine', .04); }
+      applyGravity(f, dt);
+
+      /* Serangan */
+      if (!f.atk) {
+        if (pressed(f, 'ult') && f.ult >= 100) startAttack(f, 'ult');
+        else if (pressed(f, 'punch')) startAttack(f, 'punch');
+        else if (pressed(f, 'kick')) startAttack(f, 'kick');
+      }
+      if (f.atk) {
+        f.atk.t += dt;
+        resolveAttack(f, foe);
+        if (f.atk && f.atk.t >= ATK[f.atk.type].dur) f.atk = null;
+      }
+
+      clampX(f);
+      /* Jangan saling menembus */
+      var minD = 44;
+      if (Math.abs(f.x - foe.x) < minD && Math.abs(f.feetY - foe.feetY) < 60) {
+        var push = (minD - Math.abs(f.x - foe.x)) / 2 * (f.x < foe.x ? -1 : 1);
+        f.x += push; foe.x -= push; clampX(f); clampX(foe);
+      }
+
+      f.state = f.atk ? f.atk.type : (!onGround ? 'jump' : (f.guarding ? 'guard' : (mv !== 0 ? 'walk' : 'idle')));
+      f.t = performance.now();
+      f.prev = Object.assign({}, inp);
+    }
+    function applyGravity(f, dt){
+      if (f.feetY < GROUND || f.vy < 0) {
+        f.vy += .72 * (dt / 16.7);
+        f.feetY += f.vy * (dt / 16.7);
+        if (f.feetY >= GROUND) { f.feetY = GROUND; f.vy = 0; }
+      }
+    }
+    function clampX(f){ f.x = Math.max(46, Math.min(W - 46, f.x)); }
+
+    /* ==================== LOOP ==================== */
+    function loop(ts){
+      if (!running) return;
+      rafId = requestAnimationFrame(loop);
+      if (!lastTs) lastTs = ts;
+      var dt = Math.min(50, ts - lastTs); lastTs = ts;
+      if (paused) { render(ts); return; }
+      if (mode === 'online' && net.role === 'guest') { clientTick(ts, dt); render(ts); syncHud(); return; }
+
+      if (match.freeze > 0) { match.freeze -= dt; render(ts); return; }
+
+      match.phaseT += dt;
+      if (match.phase === 'intro' && match.phaseT >= 1500) { match.phase = 'fight'; match.phaseT = 0; blip(760, .12, 'square', .08); }
+      else if (match.phase === 'roundEnd' && match.phaseT >= 2300) {
+        if (P1.wins >= 2 || P2.wins >= 2) endMatch();
+        else { match.round++; resetRound(); }
+      }
+      else if (match.phase === 'fight') {
+        match.timeLeft -= dt / 1000;
+        gatherInputs();
+        updateFighter(P1, P2, dt);
+        updateFighter(P2, P1, dt);
+        updateProjectiles(dt);
+        if (P1.ko || P2.ko) finishRound(P1.ko && P2.ko ? null : (P1.ko ? P2 : P1), 'K.O.!')
+        else if (match.timeLeft <= 0) {
+          match.timeLeft = 0;
+          if (P1.hp === P2.hp) finishRound(null, 'SERI — RONDE DIULANG');
+          else finishRound(P1.hp > P2.hp ? P1 : P2, 'WAKTU HABIS');
+        }
+      }
+      updateFx(dt);
+      render(ts);
+      syncHud();
+      if (mode === 'online' && net.role === 'host') broadcastState(ts);
+    }
+
+    function updateProjectiles(dt){
+      for (var i = projectiles.length - 1; i >= 0; i--) {
+        var p = projectiles[i]; p.t += dt; p.x += p.vx * (dt / 16.7);
+        var def = p.owner === P1 ? P2 : P1;
+        if (Math.abs(def.x - p.x) < 34 && Math.abs((def.feetY - 70) - p.y) < 78 && !def.ko) {
+          var spec = { dur:0, activeAt:0, range:0, kb:8, stun:520, freeze:80, type:'ult' };
+          applyHit(p.owner, def, p.dmg, spec);
+          projectiles.splice(i, 1); continue;
+        }
+        if (p.x < -40 || p.x > W + 40 || p.t > 1600) projectiles.splice(i, 1);
+      }
+    }
+    function updateFx(dt){
+      particles = particles.filter(function(p){ p.t += dt; p.x += p.vx; p.y += p.vy; p.vy += .12; return p.t < p.life; });
+      floaters = floaters.filter(function(fl){ fl.t += dt; fl.y -= .55; return fl.t < fl.life; });
+      rings = rings.filter(function(r){ r.t += dt; r.r += 4.6; return r.r < 190; });
+      if (match.shake > 0) match.shake = Math.max(0, match.shake - dt * .03);
+    }
+    function finishRound(winnerF, label){
+      match.phase = 'roundEnd'; match.phaseT = 0; match.roundLabel = label;
+      if (winnerF) { winnerF.wins++; blip(392, .35, 'square', .09); setTimeout(function(){ blip(523, .4, 'square', .09); }, 130); }
+    }
+    function endMatch(){
+      match.phase = 'matchEnd';
+      var w = P1.wins >= 2 ? P1 : P2;
+      match.winner = w;
+      $('banner-title').textContent = w.char.name + ' MENANG!';
+      $('banner-sub').textContent = 'Skor akhir — ' + P1.char.name + ' ' + P1.wins + ' : ' + P2.wins + ' ' + P2.char.name + (mode === 'cpu' ? (w === P1 ? ' · Kerja bagus, Bos!' : ' · CPU menang kali ini. Coba lagi!') : '');
+      $('banner').hidden = false;
+    }
+
+    /* ==================== HUD ==================== */
+    function syncHud(){
+      setBar($('hp-p1'), P1); setBar($('hp-p2'), P2);
+      $('ult-p1').style.width = P1.ult + '%'; $('ult-p2').style.width = P2.ult + '%';
+      $('ultbar-p1').classList.toggle('full', P1.ult >= 100);
+      $('ultbar-p2').classList.toggle('full', P2.ult >= 100);
+      $('ultlabel-p1').textContent = P1.ult >= 100 ? 'ULTIMATE SIAP — ' + P1.char.ultName.toUpperCase() + '!' : 'ULTIMATE — ' + Math.floor(P1.ult) + '%';
+      $('ultlabel-p2').textContent = P2.ult >= 100 ? 'ULTIMATE SIAP — ' + P2.char.ultName.toUpperCase() + '!' : 'ULTIMATE — ' + Math.floor(P2.ult) + '%';
+      $('tc-ult').disabled = ((mode === 'online' && net.role === 'guest') ? P2.ult : P1.ult) < 100;
+      var t = Math.max(0, Math.ceil(match.timeLeft));
+      $('timer').firstChild.nodeValue = t;
+      $('timer').classList.toggle('danger', t <= 10 && match.phase === 'fight');
+      $('round-num').textContent = match.round;
+      $('hud-p1-wins').textContent = (P1.wins >= 1 ? '●' : '○') + ' ' + (P1.wins >= 2 ? '●' : '○');
+      $('hud-p2-wins').textContent = (P2.wins >= 1 ? '●' : '○') + ' ' + (P2.wins >= 2 ? '●' : '○');
+    }
+    function setBar(el, f){
+      var pct = Math.max(0, f.hp / f.maxHp * 100);
+      el.style.width = pct + '%';
+      el.classList.toggle('low', pct <= 30);
+    }
+
+    /* ==================== RENDER ==================== */
+    function render(now){
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+      if (match.shake > 0) ctx.translate((Math.random()-.5) * match.shake, (Math.random()-.5) * match.shake * .6);
+      drawArena(now);
+      /* gambar yang di belakang dulu */
+      var order = P1.x < P2.x ? [P1, P2] : [P2, P1];
+      drawStick(ctx, order[0], now);
+      drawStick(ctx, order[1], now);
+      drawProjectiles();
+      drawFx(now);
+      drawAnnounce(now);
+      ctx.restore();
+    }
+
+    function drawArena(now){
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#232c4a'); g.addColorStop(.55, '#5b3a63'); g.addColorStop(.78, '#c65b4e'); g.addColorStop(1, '#e8906b');
+      ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+      /* matahari */
+      ctx.fillStyle = '#ffd9a0'; ctx.beginPath(); ctx.arc(480, 300, 62, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,217,160,.25)'; ctx.beginPath(); ctx.arc(480, 300, 92, 0, 7); ctx.fill();
+      /* gunung jauh */
+      ctx.fillStyle = '#3a3358';
+      ctx.beginPath(); ctx.moveTo(-20, GROUND);
+      ctx.lineTo(120, 268); ctx.lineTo(250, 372); ctx.lineTo(390, 250); ctx.lineTo(540, 380); ctx.lineTo(680, 282); ctx.lineTo(830, 386); ctx.lineTo(980, 300); ctx.lineTo(980, GROUND); ctx.closePath(); ctx.fill();
+      /* siluet pagoda */
+      ctx.fillStyle = '#2c2749';
+      ctx.fillRect(66, 330, 74, 122); ctx.fillRect(52, 318, 102, 14); ctx.fillRect(60, 276, 86, 12); ctx.fillRect(76, 238, 54, 40); ctx.fillRect(64, 228, 78, 12);
+      ctx.fillRect(838, 344, 60, 108); ctx.fillRect(826, 334, 84, 12); ctx.fillRect(846, 300, 44, 36); ctx.fillRect(836, 292, 64, 10);
+      /* tanah */
+      var gg = ctx.createLinearGradient(0, GROUND, 0, H);
+      gg.addColorStop(0, '#4a3049'); gg.addColorStop(1, '#241a2e');
+      ctx.fillStyle = gg; ctx.fillRect(-20, GROUND, W + 40, H - GROUND + 20);
+      ctx.fillStyle = 'rgba(255,190,130,.5)'; ctx.fillRect(-20, GROUND, W + 40, 3);
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2;
+      for (var i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(i * 128 + 30, GROUND + 26); ctx.lineTo(i * 128 + 108, GROUND + 26); ctx.stroke(); }
+      /* bendera berkibar */
+      var fl = Math.sin(now * .006) * 5;
+      ctx.strokeStyle = '#1d1830'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(480, GROUND); ctx.lineTo(480, 348); ctx.stroke();
+      ctx.fillStyle = '#d92332';
+      ctx.beginPath(); ctx.moveTo(480, 348); ctx.quadraticCurveTo(512, 342 + fl, 544, 350 + fl); ctx.quadraticCurveTo(512, 358 + fl, 480, 364); ctx.closePath(); ctx.fill();
+    }
+
+    function limb(x, pts, color, w){
+      x.strokeStyle = color; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round';
+      x.beginPath(); x.moveTo(pts[0], pts[1]);
+      for (var i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i+1]);
+      x.stroke();
+    }
+
+    function drawStick(x, f, now){
+      var c = f.char, s = c.scale;
+      var fx = f.x, fy = f.feetY;
+      var col = f.flash > 0 ? '#ffffff' : c.color;
+      var lw = 7 * s * (c.id === 'brute' ? 1.35 : 1);
+
+      /* bayangan */
+      var shScale = Math.max(.35, 1 - (GROUND - fy) / 320);
+      x.fillStyle = 'rgba(0,0,0,.32)';
+      x.beginPath(); x.ellipse(fx, GROUND + 10, 34 * s * shScale, 7 * shScale, 0, 0, 7); x.fill();
+
+      if (f.ko) {
+        x.save(); x.translate(fx, fy - 8); x.rotate(f.face * .06);
+        limb(x, [-52*s, 0, -18*s, -3, 16*s, -2, 48*s, -4], col, lw);            // badan terbaring
+        limb(x, [-18*s, -3, -34*s, 12, -52*s, 16], col, lw);                    // kaki
+        limb(x, [16*s, -2, 30*s, 10, 46*s, 8], col, lw);                        // kaki 2
+        limb(x, [-6*s, -2, -16*s, -16, -30*s, -18], col, lw);                   // tangan
+        x.fillStyle = col; x.beginPath(); x.arc(64*s, -6, 13*s, 0, 7); x.fill();
+        x.fillStyle = '#14181f'; x.beginPath(); x.arc(64*s, -6, 10.5*s, 0, 7); x.fill();
+        drawFace(x, 64*s, -6, f.face, 'ko', c, s);
+        x.restore();
+        return;
+      }
+
+      var airborne = fy < GROUND - 2;
+      var bounce = f.state === 'idle' ? Math.sin(now * .005 + (f.isP1 ? 0 : 2)) * 2 : 0;
+      var hipY = fy - 50 * s + bounce, shY = fy - 86 * s + bounce, headY = fy - 103 * s + bounce;
+      var lean = 0;
+      if (f.state === 'walk') lean = f.face * 4;
+      if (f.atk && f.atk.type === 'punch') lean = f.face * 6;
+      if (f.hitstun > 0) lean = -f.face * 9;
+      var shX = fx + lean, hipX = fx + lean * .4;
+
+      /* aura ultimate */
+      if (f.atk && f.atk.type === 'ult') {
+        var au = x.createRadialGradient(fx, fy - 60*s, 6, fx, fy - 60*s, 86*s);
+        au.addColorStop(0, 'rgba(250,204,21,.5)'); au.addColorStop(1, 'rgba(250,204,21,0)');
+        x.fillStyle = au; x.beginPath(); x.arc(fx, fy - 60*s, 86*s, 0, 7); x.fill();
+      }
+      /* indikator guard */
+      if (f.guarding) {
+        x.strokeStyle = 'rgba(160,200,255,.85)'; x.lineWidth = 3.5;
+        x.beginPath(); x.arc(fx + f.face * 30 * s, fy - 62 * s, 30 * s, -1.15, 1.15, f.face < 0); x.stroke();
+      }
+
+      /* ---- kaki ---- */
+      var legSwing = f.state === 'walk' ? Math.sin(f.walkPh) * 15 : 0;
+      var kickExt = 0;
+      if (f.atk && f.atk.type === 'kick') { var kp = f.atk.t / ATK.kick.dur; kickExt = Math.sin(Math.min(1, kp * 1.25) * Math.PI); }
+      var ultKick = f.atk && f.atk.type === 'ult' && c.ultType === 'multi' ? .8 : 0;
+      if (airborne) {
+        limb(x, [hipX, hipY, fx - 12*s, fy - 26*s, fx - 16*s, fy - 6*s], col, lw);
+        limb(x, [hipX, hipY, fx + 14*s, fy - 30*s, fx + 22*s, fy - 10*s], col, lw);
+      } else if (kickExt > .05 || ultKick > 0) {
+        var ext = Math.max(kickExt, ultKick);
+        limb(x, [hipX, hipY, fx - f.face * 8*s, fy - 24*s, fx - f.face * 10*s, fy], col, lw);
+        limb(x, [hipX, hipY, fx + f.face * (26 + 44*ext)*s, fy - (34 + 26*ext)*s, fx + f.face * (34 + 72*ext)*s, fy - (36 + 30*ext)*s], col, lw);
+      } else {
+        limb(x, [hipX, hipY, fx - (10 + legSwing) * s, fy - 24*s, fx - (13 + legSwing) * s, fy], col, lw);
+        limb(x, [hipX, hipY, fx + (10 - legSwing) * s, fy - 24*s, fx + (13 - legSwing) * s, fy], col, lw);
+      }
+
+      /* ---- badan ---- */
+      limb(x, [hipX, hipY, shX, shY], col, lw + 1);
+
+      /* ---- tangan ---- */
+      var punchExt = 0;
+      if (f.atk && f.atk.type === 'punch') { var pp = f.atk.t / ATK.punch.dur; punchExt = Math.sin(Math.min(1, pp * 1.5) * Math.PI); }
+      if (f.guarding) {
+        limb(x, [shX, shY, fx + f.face * 22*s, shY + 16*s, fx + f.face * 26*s, shY + 40*s], col, lw);
+        limb(x, [shX, shY, fx + f.face * 16*s, shY + 22*s, fx + f.face * 24*s, shY + 46*s], col, lw);
+      } else if (punchExt > .05) {
+        limb(x, [shX, shY, fx + f.face * (20 + 42*punchExt)*s, shY + 8*s, fx + f.face * (30 + 62*punchExt)*s, shY + 2*s], col, lw);
+        limb(x, [shX, shY, fx - f.face * 14*s, shY + 18*s, fx - f.face * 18*s, shY + 38*s], col, lw);
+      } else if (f.atk && f.atk.type === 'ult') {
+        if (c.ultType === 'bolt') {
+          limb(x, [shX, shY, fx + f.face * 26*s, shY + 4*s, fx + f.face * 40*s, shY], col, lw);
+          limb(x, [shX, shY, fx + f.face * 22*s, shY + 16*s, fx + f.face * 36*s, shY + 14*s], col, lw);
+        } else if (c.ultType === 'slam') {
+          var up = f.atk.t < ATK.ult.activeAt ? -34 : 22;
+          limb(x, [shX, shY, fx + f.face * 18*s, shY + up*s, fx + f.face * 30*s, shY + (up + 8)*s], col, lw);
+          limb(x, [shX, shY, fx - f.face * 18*s, shY + up*s, fx - f.face * 30*s, shY + (up + 8)*s], col, lw);
+        } else {
+          limb(x, [shX, shY, fx + f.face * 34*s, shY - 6*s, fx + f.face * 52*s, shY - 14*s], col, lw);
+          limb(x, [shX, shY, fx - f.face * 16*s, shY + 16*s, fx - f.face * 22*s, shY + 34*s], col, lw);
+        }
+      } else if (f.hitstun > 0) {
+        limb(x, [shX, shY, fx - f.face * 20*s, shY + 6*s, fx - f.face * 28*s, shY + 24*s], col, lw);
+        limb(x, [shX, shY, fx + f.face * 8*s, shY + 20*s, fx + f.face * 4*s, shY + 40*s], col, lw);
+      } else {
+        var sway = Math.sin(now * .005 + (f.isP1 ? 0 : 2)) * 3;
+        limb(x, [shX, shY, fx + f.face * 16*s, shY + 18*s + sway, fx + f.face * 20*s, shY + 38*s + sway], col, lw);
+        limb(x, [shX, shY, fx - f.face * 14*s, shY + 18*s - sway, fx - f.face * 16*s, shY + 38*s - sway], col, lw);
+      }
+
+      /* ---- kepala ---- */
+      var hx = shX + f.face * 2;
+      x.fillStyle = col; x.beginPath(); x.arc(hx, headY, 13.5 * s, 0, 7); x.fill();
+      x.fillStyle = '#f4f6f8'; x.beginPath(); x.arc(hx, headY, 10.8 * s, 0, 7); x.fill();
+      drawFace(x, hx, headY, f.face, f.hitstun > 0 ? 'hit' : (f.atk ? 'atk' : 'norm'), c, s);
+      /* aksesoris per karakter */
+      x.strokeStyle = c.dark; x.lineWidth = 3.4 * s; x.lineCap = 'round';
+      if (c.id === 'ronin') {  /* ikat kepala + ekor kain */
+        x.beginPath(); x.moveTo(hx - 12*s, headY - 3*s); x.lineTo(hx + 12*s, headY - 3*s); x.stroke();
+        x.strokeStyle = c.color; x.beginPath(); x.moveTo(hx - 11*s, headY - 3*s); x.quadraticCurveTo(hx - 22*s, headY + 2*s + Math.sin(now*.01)*2, hx - 26*s, headY + 10*s); x.stroke();
+        if (f.atk && (f.atk.type === 'punch' || (f.atk.type === 'ult' && c.ultType === 'dash'))) { /* pedang */
+          x.strokeStyle = '#cfd8e3'; x.lineWidth = 4 * s;
+          var bx = fx + f.face * (30 + 62 * (f.atk.type==='punch' ? punchExt : .9)) * s;
+          x.beginPath(); x.moveTo(bx, shY + 2*s); x.lineTo(bx + f.face * 30*s, shY - 6*s); x.stroke();
+        }
+      } else if (c.id === 'ninja') { /* penutup mulut */
+        x.fillStyle = c.dark; x.beginPath(); x.arc(hx, headY + 3.5*s, 10.8*s, .15 * Math.PI, .85 * Math.PI); x.fill();
+        x.strokeStyle = c.color; x.beginPath(); x.moveTo(hx - 11*s, headY - 6*s); x.lineTo(hx + 11*s, headY - 6*s); x.stroke();
+      } else if (c.id === 'brute') { /* bahu lebar + ikat pinggang */
+        x.fillStyle = c.dark;
+        x.beginPath(); x.arc(shX - 10*s, shY + 2*s, 6.5*s, 0, 7); x.fill();
+        x.beginPath(); x.arc(shX + 10*s, shY + 2*s, 6.5*s, 0, 7); x.fill();
+        x.strokeStyle = c.accent; x.lineWidth = 4.4 * s;
+        x.beginPath(); x.moveTo(hipX - 9*s, hipY - 2*s); x.lineTo(hipX + 9*s, hipY - 2*s); x.stroke();
+      } else if (c.id === 'volt') { /* antena petir */
+        x.strokeStyle = c.accent; x.lineWidth = 3 * s;
+        x.beginPath(); x.moveTo(hx + 2*s, headY - 12*s); x.lineTo(hx + 7*s, headY - 20*s); x.lineTo(hx + 3*s, headY - 20*s); x.lineTo(hx + 9*s, headY - 29*s); x.stroke();
+      }
+    }
+    function drawFace(x, hx, hy, face, mood, c, s){
+      x.fillStyle = '#14181f';
+      if (mood === 'ko') {
+        x.font = '700 ' + Math.round(10*s) + 'px "IBM Plex Mono", monospace'; x.textAlign = 'center';
+        x.fillText('× ×', hx, hy + 2*s); return;
+      }
+      var ex = hx + face * 4 * s;
+      x.beginPath(); x.arc(ex, hy - 1.5*s, 1.7*s, 0, 7); x.fill();
+      x.strokeStyle = '#14181f'; x.lineWidth = 1.6 * s;
+      x.beginPath();
+      if (mood === 'hit') { x.moveTo(hx + face * 1*s, hy + 5.5*s); x.lineTo(hx + face * 7*s, hy + 3.5*s); }
+      else if (mood === 'atk') { x.moveTo(hx + face * 1*s, hy + 4.5*s); x.lineTo(hx + face * 7*s, hy + 4.5*s); }
+      else { x.arc(hx + face * 3.5*s, hy + 2.5*s, 3.2*s, .15 * Math.PI, .8 * Math.PI); }
+      x.stroke();
+    }
+
+    function drawProjectiles(){
+      projectiles.forEach(function(p){
+        var dir = p.vx > 0 ? 1 : -1;
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+        ctx.shadowColor = '#facc15'; ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.moveTo(p.x - dir * 22, p.y - 10);
+        ctx.lineTo(p.x - dir * 6, p.y - 2);
+        ctx.lineTo(p.x - dir * 14, p.y + 6);
+        ctx.lineTo(p.x + dir * 10, p.y + 12);
+        ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(250,204,21,.9)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill();
+      });
+    }
+    function drawFx(now){
+      rings.forEach(function(r){
+        ctx.strokeStyle = 'rgba(255,190,120,' + Math.max(0, 1 - r.r / 190) + ')'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.ellipse(r.x, GROUND + 6, r.r, r.r * .22, 0, 0, 7); ctx.stroke();
+      });
+      particles.forEach(function(p){
+        ctx.globalAlpha = Math.max(0, 1 - p.t / p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      floaters.forEach(function(fl){
+        ctx.globalAlpha = Math.max(0, 1 - fl.t / fl.life);
+        ctx.font = '800 21px "Bricolage Grotesque", sans-serif';
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,10,16,.65)';
+        ctx.strokeText(fl.text, fl.x, fl.y);
+        ctx.fillStyle = fl.color; ctx.fillText(fl.text, fl.x, fl.y);
+      });
+      ctx.globalAlpha = 1;
+    }
+    function drawAnnounce(now){
+      ctx.textAlign = 'center';
+      var cx = W / 2;
+      if (match.phase === 'intro') {
+        ctx.font = '800 54px "Bricolage Grotesque", sans-serif';
+        ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(10,10,16,.7)';
+        var txt = match.phaseT < 1050 ? 'RONDE ' + match.round : 'FIGHT!';
+        ctx.strokeText(txt, cx, 190); ctx.fillStyle = match.phaseT < 1050 ? '#ffffff' : '#f2b04e'; ctx.fillText(txt, cx, 190);
+        ctx.font = '600 16px "IBM Plex Mono", monospace'; ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ctx.fillText(P1.char.name + '  vs  ' + P2.char.name, cx, 222);
+      } else if (match.phase === 'roundEnd') {
+        ctx.font = '800 58px "Bricolage Grotesque", sans-serif';
+        ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(10,10,16,.7)';
+        ctx.strokeText(match.roundLabel || '', cx, 190);
+        ctx.fillStyle = '#f2b04e'; ctx.fillText(match.roundLabel || '', cx, 190);
+      } else if (match.phase === 'fight' && P1.ult >= 100 && match.phaseT < 10) { /* noop */ }
+      /* label GUARD */
+      [P1, P2].forEach(function(f){
+        if (f.guarding && match.phase === 'fight') {
+          ctx.font = '600 11px "IBM Plex Mono", monospace'; ctx.fillStyle = 'rgba(190,220,255,.95)';
+          ctx.fillText('GUARD', f.x, f.feetY - 132 * f.char.scale);
+        }
+        if (f.ult >= 100 && !f.ko && match.phase === 'fight') {
+          ctx.font = '600 11px "IBM Plex Mono", monospace';
+          ctx.fillStyle = 'rgba(250,204,21,' + (0.65 + Math.sin(now * .012) * .35) + ')';
+          ctx.fillText('ULTI SIAP!', f.x, f.feetY - 146 * f.char.scale);
+        }
+      });
+    }
+
+    /* ==================== ONLINE — peer-to-peer WebRTC (PeerJS cloud sebagai perantara sambungan) ==================== */
+    var NET_PREFIX = 'muse-stickfight-v1-';
+    var net = {
+      peer: null, conn: null, role: null, code: null,
+      remoteInput: { left:false, right:false, jump:false, punch:false, kick:false, ult:false },
+      lastSend: 0, lastInputSend: 0, target: null
+    };
+    function netStatus(msg, kind){
+      $('net-status').textContent = msg;
+      var dot = $('net-dot');
+      dot.className = 'net-dot' + (kind === 'ok' ? ' ok' : kind === 'err' ? ' err' : '');
+    }
+    function makeRoomCode(){
+      var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = '';
+      for (var i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
+      return s;
+    }
+    function teardownNet(){
+      try { if (net.conn && net.conn.open) net.conn.send({ type:'bye' }); } catch(e){}
+      try { if (net.conn) net.conn.close(); } catch(e){}
+      try { if (net.peer) net.peer.destroy(); } catch(e){}
+      net.peer = null; net.conn = null; net.role = null; net.code = null; net.target = null;
+      net.remoteInput = { left:false, right:false, jump:false, punch:false, kick:false, ult:false };
+      $('room-code').hidden = true;
+      $('btn-leave').hidden = true;
+      $('btn-host').disabled = false; $('btn-join').disabled = false;
+    }
+    function hostRoom(){
+      if (typeof window.Peer === 'undefined') { netStatus('Library koneksi online gagal dimuat — periksa internet lalu muat ulang halaman.', 'err'); return; }
+      teardownNet();
+      net.role = 'host'; net.code = makeRoomCode();
+      netStatus('Membuat room…', '');
+      try { net.peer = new Peer(NET_PREFIX + net.code); } catch(e){ netStatus('Gagal membuat room.', 'err'); return; }
+      net.peer.on('open', function(){
+        $('room-code').textContent = net.code; $('room-code').hidden = false;
+        $('btn-leave').hidden = false; $('btn-host').disabled = true; $('btn-join').disabled = true;
+        netStatus('Room aktif. Bagikan kode di atas ke temanmu — pertandingan mulai otomatis saat dia gabung.', 'ok');
+      });
+      net.peer.on('connection', function(conn){
+        if (net.conn && net.conn.open) { try { conn.close(); } catch(e){} return; }
+        net.conn = conn; wireConn(conn);
+      });
+      net.peer.on('error', function(err){
+        if (err && err.type === 'unavailable-id') { teardownNet(); hostRoom(); return; }
+        netStatus('Koneksi bermasalah (' + (err && err.type ? err.type : 'error') + '). Coba buat room lagi.', 'err');
+      });
+    }
+    function joinRoom(){
+      if (typeof window.Peer === 'undefined') { netStatus('Library koneksi online gagal dimuat — periksa internet lalu muat ulang halaman.', 'err'); return; }
+      var code = $('join-code').value.trim().toUpperCase();
+      if (code.length !== 4) { netStatus('Masukkan kode room 4 karakter dari temanmu dulu.', 'err'); return; }
+      teardownNet();
+      net.role = 'guest'; net.code = code;
+      netStatus('Menyambung ke room ' + code + '…', '');
+      try { net.peer = new Peer(); } catch(e){ netStatus('Gagal memulai koneksi.', 'err'); return; }
+      net.peer.on('open', function(){
+        var conn = net.peer.connect(NET_PREFIX + code, { reliable: true });
+        net.conn = conn; wireConn(conn);
+        $('btn-leave').hidden = false;
+      });
+      net.peer.on('error', function(err){
+        if (err && err.type === 'peer-unavailable') netStatus('Room ' + code + ' tidak ditemukan — cek lagi kodenya, atau minta temanmu membuat room baru.', 'err');
+        else netStatus('Koneksi bermasalah (' + (err && err.type ? err.type : 'error') + ').', 'err');
+      });
+    }
+    function wireConn(conn){
+      conn.on('open', function(){
+        if (net.role === 'guest') {
+          try { conn.send({ type:'hello', char: selP1 }); } catch(e){}
+          netStatus('Tersambung! Menunggu tuan rumah memulai pertandingan…', 'ok');
+        } else {
+          netStatus('Lawan tersambung — menunggu pilihan karakternya…', 'ok');
+        }
+      });
+      conn.on('data', onNetData);
+      conn.on('close', function(){
+        if (!net.peer) return;
+        netStatus('Lawan terputus. Buat room baru atau gabung lagi untuk main lagi.', 'err');
+        if (running) showSelectScreen();
+        teardownNet();
+      });
+    }
+    function onNetData(d){
+      if (!d || !d.type) return;
+      if (d.type === 'hello' && net.role === 'host') {
+        selP2 = charById(d.char).id; refreshGrids();
+        netStatus('Lawan masuk sebagai ' + charById(d.char).name + ' — pertandingan dimulai!', 'ok');
+        startMatch();
+      } else if (d.type === 'input' && net.role === 'host') {
+        net.remoteInput = d.i || net.remoteInput;
+      } else if (d.type === 'start' && net.role === 'guest') {
+        startClientMatch(d.p1, d.p2);
+      } else if (d.type === 'state' && net.role === 'guest') {
+        applyState(d);
+      } else if (d.type === 'rematch' && net.role === 'host') {
+        startMatch();
+      } else if (d.type === 'bye') {
+        netStatus('Lawan meninggalkan permainan.', 'err');
+        if (running) showSelectScreen();
+        teardownNet();
+      }
+    }
+    function serFighter(f){
+      return { x: Math.round(f.x * 10) / 10, y: Math.round(f.feetY * 10) / 10, face: f.face,
+        hp: f.hp, ult: Math.round(f.ult), wins: f.wins, g: f.guarding, ko: f.ko,
+        fl: f.flash > 0, hs: f.hitstun > 0, atk: f.atk ? f.atk.type : null,
+        atkT: f.atk ? Math.round(f.atk.t) : 0, wp: Math.round(f.walkPh * 100) / 100, st: f.state };
+    }
+    function broadcastState(ts){
+      if (!net.conn || !net.conn.open || !P1) return;
+      if (ts - net.lastSend < 33) return;
+      net.lastSend = ts;
+      try {
+        net.conn.send({ type:'state', p1: serFighter(P1), p2: serFighter(P2),
+          phase: match.phase, round: match.round, timeLeft: Math.round(match.timeLeft * 10) / 10,
+          roundLabel: match.roundLabel || '', shake: match.shake,
+          projs: projectiles.map(function(p){ return { x: Math.round(p.x), y: Math.round(p.y), vx: p.vx }; }) });
+      } catch(e){}
+    }
+    function applyFighter(f, s, dt){
+      f.x += (s.x - f.x) * .5; f.feetY += (s.y - f.feetY) * .5;
+      if (Math.abs(s.x - f.x) > 90) { f.x = s.x; f.feetY = s.y; }
+      f.face = s.face; f.hp = s.hp; f.ult = s.ult; f.wins = s.wins;
+      f.guarding = !!s.g; f.ko = !!s.ko; f.state = s.st; f.walkPh = s.wp;
+      f.hitstun = s.hs ? 60 : 0;
+      f.flash = s.fl ? 50 : Math.max(0, f.flash - dt);
+      f.atk = s.atk ? { type: s.atk, t: s.atkT } : null;
+    }
+    function applyState(d){
+      if (!P1 || !P2) { net.target = d; return; }
+      var prevHp1 = P1.hp, prevHp2 = P2.hp;
+      net.target = d;
+      match.phase = d.phase; match.round = d.round; match.timeLeft = d.timeLeft;
+      match.roundLabel = d.roundLabel; match.shake = Math.max(match.shake, d.shake || 0);
+      projectiles = (d.projs || []).map(function(p){ return { x:p.x, y:p.y, vx:p.vx, owner:null, dmg:0, t:0 }; });
+      if (d.p1.hp < prevHp1) spawnHit(P1.x, P1.feetY - 70, P2.char.accent, 8, 1);
+      if (d.p2.hp < prevHp2) spawnHit(P2.x, P2.feetY - 70, P1.char.accent, 8, 1);
+      if (d.phase === 'matchEnd' && $('banner').hidden) {
+        var w = P1.wins >= 2 ? P1 : P2;
+        $('banner-title').textContent = w.char.name + ' MENANG!';
+        $('banner-sub').textContent = 'Skor akhir — ' + P1.char.name + ' ' + P1.wins + ' : ' + P2.wins + ' ' + P2.char.name + (w === P2 ? ' · Kamu menang, Bos!' : ' · Kamu kalah kali ini — minta tanding ulang ke tuan rumah atau ketuk Tanding Ulang.');
+        $('banner').hidden = false;
+      }
+      if (d.phase !== 'matchEnd' && !$('banner').hidden && match.phase !== 'matchEnd') $('banner').hidden = true;
+      if (d.phase === 'intro') $('banner').hidden = true;
+    }
+    function startClientMatch(p1id, p2id){
+      selP1 = charById(p2id).id; /* karakter tamu = P2 di sisi host */
+      P1 = makeFighter(p1id, 300, true);
+      P2 = makeFighter(p2id, 660, false);
+      match.round = 1; match.winner = null;
+      $('banner').hidden = true; $('pause-banner').hidden = true;
+      resetRound();
+      updateHudNames();
+      showFightScreen();
+      netStatus('Pertandingan dimulai — kamu bermain sebagai ' + P2.char.name + '.', 'ok');
+      paused = false; running = true; lastTs = 0;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+    function clientTick(ts, dt){
+      match.phaseT += dt;
+      /* Terapkan snapshot terakhir dari host */
+      if (net.target && P1) {
+        applyFighter(P1, net.target.p1, dt);
+        applyFighter(P2, net.target.p2, dt);
+      }
+      /* Kirim input sendiri ke host (tombol yang sama seperti Pemain 1) */
+      if (ts - net.lastInputSend >= 33 && net.conn && net.conn.open) {
+        net.lastInputSend = ts;
+        var inp = {
+          left:  !!(keys['p1.left']  || tc.left),
+          right: !!(keys['p1.right'] || tc.right),
+          jump:  !!(keys['p1.jump']  || tc.jump),
+          punch: !!(keys['p1.punch'] || tc.punch),
+          kick:  !!(keys['p1.kick']  || tc.kick),
+          ult:   !!(keys['p1.ult']   || tc.ult)
+        };
+        try { net.conn.send({ type:'input', i: inp }); } catch(e){}
+      }
+      updateFx(dt);
+    }
+    $('btn-host').addEventListener('click', function(){ audio(); hostRoom(); });
+    $('btn-join').addEventListener('click', function(){ audio(); joinRoom(); });
+    $('btn-leave').addEventListener('click', function(){ teardownNet(); netStatus('Koneksi diputus. Buat room atau gabung pakai kode untuk main online.', ''); if (running) showSelectScreen(); });
+    $('join-code').addEventListener('input', function(){ this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+
+    /* ==================== KONTROL UI ==================== */
+    function togglePause(){
+      if (!running || match.phase === 'matchEnd') return;
+      paused = !paused;
+      $('pause-banner').hidden = !paused;
+      $('btn-pause').textContent = paused ? 'Lanjut' : 'Jeda';
+    }
+    $('btn-start').addEventListener('click', function(){
+      audio(); blip(700, .1, 'square', .08);
+      if (mode === 'online') {
+        if (net.role === 'host' && net.conn && net.conn.open) startMatch();
+        else if (net.role === 'guest') netStatus('Kamu tamu di room ini — pertandingan dimulai oleh tuan rumah begitu koneksi siap. Kalau belum mulai, minta tuan rumah menekan Mulai.', '');
+        else netStatus('Belum terhubung — buat room dulu atau gabung pakai kode temanmu di panel online di atas.', 'err');
+        return;
+      }
+      startMatch();
+    });
+    $('btn-pause').addEventListener('click', togglePause);
+    $('btn-resume').addEventListener('click', togglePause);
+    $('btn-restart').addEventListener('click', function(){ paused = false; $('pause-banner').hidden = true; $('btn-pause').textContent = 'Jeda'; requestRematch(); });
+    $('btn-rematch').addEventListener('click', function(){ requestRematch(); });
+    function requestRematch(){
+      if (mode === 'online' && net.role === 'guest') {
+        if (net.conn && net.conn.open) { try { net.conn.send({ type:'rematch' }); } catch(e){} $('banner').hidden = true; netStatus('Permintaan tanding ulang terkirim — menunggu tuan rumah memulai.', 'ok'); }
+        return;
+      }
+      startMatch();
+    }
+    $('btn-quit').addEventListener('click', showSelectScreen);
+    $('btn-quit2').addEventListener('click', showSelectScreen);
+    $('btn-change').addEventListener('click', showSelectScreen);
+    canvas.addEventListener('pointerdown', function(){ audio(); });
+
+    refreshGrids();
+    setMode('cpu');
+    </script>
+  </body>
+</html>
