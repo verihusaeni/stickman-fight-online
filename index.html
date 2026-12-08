@@ -216,33 +216,151 @@
       @media (prefers-reduced-motion: reduce) {
         .ultbar.full i { animation: none; }
       }
+
+      /* ---------- Main Menu ---------- */
+      #screen-menu[hidden], #screen-lobby[hidden] { display: none; }
+      .menu-hero { text-align: center; padding: 26px 10px 6px; }
+      .menu-hero h1 { font-size: clamp(38px, 9vw, 64px); font-weight: 800; letter-spacing: -.01em; margin: 0; line-height: 1; }
+      .menu-hero h1 .red { color: var(--accent); }
+      .menu-hero p { margin: 10px auto 0; color: var(--ink-soft); font-size: 15px; max-width: 520px; line-height: 1.55; }
+      .menu-list { display: grid; gap: 10px; max-width: 560px; margin: 22px auto 0; }
+      .menu-btn {
+        display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 12px 18px; cursor: pointer;
+        background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-radius: 16px; text-align: left; font: inherit;
+        box-shadow: var(--shadow);
+      }
+      .menu-btn:active { transform: translateY(1px); }
+      .menu-btn .ic { font-size: 26px; line-height: 1; flex: 0 0 auto; width: 40px; text-align: center; }
+      .menu-btn b { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: 20px; font-weight: 800; }
+      .menu-btn span { font-size: 13px; color: var(--ink-soft); }
+      .menu-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .menu-btn.primary span { color: rgba(255,255,255,.85); }
+      .menu-btn.spec { border-color: var(--teal); }
+      .menu-btn.spec b { color: var(--teal); }
+      .spec-panel { max-width: 560px; margin: 10px auto 0; border: 2px dashed var(--teal); border-radius: 16px; padding: 12px; background: var(--panel); display: grid; gap: 8px; }
+      .spec-panel[hidden] { display: none; }
+      .spec-panel p { margin: 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
+      .menu-foot { text-align: center; color: var(--ink-soft); font-size: 12.5px; margin: 20px auto 0; max-width: 560px; line-height: 1.6; }
+
+      /* ---------- Lobby room ---------- */
+      .lobby-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; flex-wrap: wrap; }
+      .lobby-head h1 { font-size: clamp(24px, 5vw, 34px); font-weight: 800; margin: 0; }
+      .lobby-head p { margin: 0; color: var(--ink-soft); font-size: 14px; width: 100%; line-height: 1.55; }
+      .back-btn { background: var(--panel); border: 2px solid var(--line); color: var(--ink); min-height: 42px; padding: 8px 14px; border-radius: 11px; cursor: pointer; font: inherit; font-weight: 700; font-size: 14px; }
+      .lobby-steps { display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-soft); margin: 0 0 14px; padding-left: 20px; line-height: 1.6; }
+      .lobby-steps b { color: var(--ink); }
+
+      /* ---------- Select screen head ---------- */
+      .select-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; flex-wrap: wrap; }
+      .select-head h1 { font-size: clamp(24px, 5vw, 34px); font-weight: 800; margin: 0; }
+      .select-head p { margin: 0; color: var(--ink-soft); font-size: 14px; width: 100%; line-height: 1.55; }
+
+      /* ---------- Fight extras: pause overlay, spectator badge, rotate guide ---------- */
+      .pause-overlay-btn {
+        position: absolute; top: 10px; right: 10px; z-index: 6; min-height: 42px; padding: 8px 16px;
+        border-radius: 999px; border: 2px solid rgba(255,255,255,.45); cursor: pointer;
+        background: rgba(10, 12, 20, .68); color: #fff; font: inherit; font-weight: 800; font-size: 14px;
+      }
+      .spec-badge {
+        position: absolute; top: 10px; left: 10px; z-index: 6; padding: 8px 14px; border-radius: 999px;
+        background: rgba(14, 149, 148, .88); color: #fff; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 12px; letter-spacing: .06em;
+      }
+      .spec-badge[hidden] { display: none; }
+      .rotate-guide {
+        display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+        border: 2px dashed var(--gold); background: var(--panel); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px;
+        font-size: 14px; line-height: 1.5;
+      }
+      .rotate-guide[hidden] { display: none; }
+      .rotate-guide .ric { font-size: 24px; display: inline-block; transform: rotate(90deg); }
+      .rotate-guide .btn { border-color: var(--line); min-height: 42px; padding: 8px 14px; }
+
+      /* ---------- Fullscreen & landscape phones ---------- */
+      :fullscreen .wrap { max-width: 1200px; }
+      :fullscreen body, body:fullscreen { background: var(--bg); }
+      #screen-fight:fullscreen { background: var(--bg); overflow-y: auto; padding: 8px; }
+      @media (orientation: landscape) and (max-height: 560px) {
+        .wrap { padding: 8px 10px 14px; }
+        .hud { margin-bottom: 4px; gap: 8px; }
+        .timer { font-size: 21px; min-width: 58px; padding: 5px 8px 3px; }
+        .hpbar { height: 12px; }
+        .ultbar { height: 7px; margin-top: 3px; }
+        .ult-label { font-size: 9.5px; }
+        .hud .who { font-size: 12.5px; margin-bottom: 2px; }
+        .arena-wrap { max-width: calc((100dvh - 168px) * 16 / 9); margin: 0 auto; }
+        .fight-actions { margin-top: 6px; }
+        .fight-actions .btn { min-height: 38px; padding: 6px 12px; font-size: 13px; }
+      }
+      @media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+        body.fighting .touch-controls.on {
+          position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0;
+          padding: 0 12px max(env(safe-area-inset-bottom, 0px), 10px);
+          pointer-events: none;
+        }
+        body.fighting .touch-controls.on .tc-group { pointer-events: auto; }
+        body.fighting .touch-controls.on .tc-btn { opacity: .92; width: 52px; height: 52px; }
+        body.fighting .touch-controls.on .tc-btn.action { width: 58px; height: 58px; }
+        .fight-actions { margin-bottom: 74px; }
+      }
     </style>
   </head>
   <body>
     <main class="wrap">
 
-      <!-- ================= SELECT SCREEN ================= -->
-      <section id="screen-select">
-        <div class="topbar">
-          <h1>STICKMAN <span class="red">FIGHT</span> 1 vs 1</h1>
-          <p>Pilih mode dan karakter, lalu bertarung — sendiri lawan CPU, berdua 1 layar, atau online lawan teman di perangkat lain pakai kode room. Menang 2 ronde untuk jadi juara. Mundur = guard, meter penuh = ultimate.</p>
+      <!-- ================= MAIN MENU ================= -->
+      <section id="screen-menu">
+        <div class="menu-hero">
+          <h1>STICKMAN <span class="red">FIGHT</span></h1>
+          <p>Game fighting 1 vs 1 di browser. Menang 2 ronde untuk jadi juara — mundur berarti guard, dan meter yang penuh membuka ultimate tiap karakter.</p>
         </div>
-
-        <div class="modes" role="group" aria-label="Mode permainan">
-          <button type="button" class="mode-btn" id="mode-cpu" aria-pressed="true">
-            <b>VS CPU</b><span>Lawan komputer — bisa diatur tingkat kesulitannya</span>
+        <div class="menu-list">
+          <button type="button" class="menu-btn primary" id="menu-cpu">
+            <span class="ic">▶</span>
+            <span><b>Main — VS CPU</b><span>Lawan komputer, tingkat kesulitan bisa diatur</span></span>
           </button>
-          <button type="button" class="mode-btn" id="mode-2p" aria-pressed="false">
-            <b>2 Pemain — 1 Layar</b><span>Berdua di perangkat yang sama, dua set tombol</span>
+          <button type="button" class="menu-btn" id="menu-2p">
+            <span class="ic">2P</span>
+            <span><b>2 Pemain — 1 Layar</b><span>Berdua di perangkat yang sama, dua set tombol</span></span>
           </button>
-          <button type="button" class="mode-btn" id="mode-online" aria-pressed="false">
-            <b>Online — 2 Perangkat</b><span>Duel lawan teman di HP / laptop lain pakai kode room</span>
+          <button type="button" class="menu-btn" id="menu-online">
+            <span class="ic">@</span>
+            <span><b>Online — 2 Perangkat</b><span>Masuk room pakai kode, lalu duel lawan teman di HP / laptop lain</span></span>
+          </button>
+          <button type="button" class="menu-btn spec" id="menu-spec" aria-expanded="false">
+            <span class="ic">◎</span>
+            <span><b>Spectator</b><span>Nonton pertandingan tanpa ikut bertarung</span></span>
           </button>
         </div>
+        <div class="spec-panel" id="spec-panel" hidden>
+          <p>Mode spectator: kamu hanya menonton. Pilih sumber pertandingannya:</p>
+          <button type="button" class="menu-btn" id="spec-ai">
+            <span class="ic">▶</span>
+            <span><b>Nonton CPU vs CPU</b><span>Komputer melawan komputer — pilih dulu dua karakternya</span></span>
+          </button>
+          <button type="button" class="menu-btn" id="spec-online">
+            <span class="ic">@</span>
+            <span><b>Nonton Room Online</b><span>Gabung ke room temanmu sebagai penonton</span></span>
+          </button>
+        </div>
+        <p class="menu-foot">Di HP, pertandingan otomatis tampil layar penuh (fullscreen) dalam posisi landscape begitu dimulai. Tombol Jeda selalu tersedia di pojok arena dan di bawahnya.</p>
+      </section>
 
-        <div class="online-panel" id="online-panel" hidden>
-          <h3>Main Online — Kode Room</h3>
-          <p>Koneksi antar-perangkat berjalan langsung (peer-to-peer via WebRTC). Satu orang <b>buat room</b> dan membagikan kodenya, temanmu membuka halaman ini di perangkatnya, memilih mode Online, lalu <b>gabung pakai kode itu</b>. Pilih dulu karaktermu di panel Pemain 1 di bawah — pertandingan mulai otomatis begitu lawan tersambung.</p>
+      <!-- ================= LOBBY ROOM ================= -->
+      <section id="screen-lobby" hidden>
+        <div class="lobby-head">
+          <button type="button" class="back-btn" id="btn-lobby-back">← Menu Utama</button>
+          <h1 id="lobby-title">Room Online</h1>
+          <p id="lobby-desc">Kedua pemain harus masuk room yang sama dulu. Setelah lawan tersambung, kalian otomatis lanjut ke pemilihan karakter — pertandingan dimulai dari sana oleh tuan rumah.</p>
+        </div>
+        <ol class="lobby-steps" id="lobby-steps">
+          <li><b>Pemain 1</b> menekan <b>Buat Room</b> dan membagikan kode 4 hurufnya.</li>
+          <li><b>Pemain 2</b> membuka game ini di perangkatnya, masuk menu Online, lalu <b>Gabung Room</b> pakai kode itu.</li>
+          <li>Setelah <b>kedua pemain masuk room</b>, layar otomatis pindah ke <b>pemilihan karakter</b>.</li>
+        </ol>
+
+        <div class="online-panel" id="online-panel">
+          <h3 id="online-panel-title">Main Online — Kode Room</h3>
+          <p>Koneksi antar-perangkat berjalan langsung (peer-to-peer via WebRTC). Satu orang <b>buat room</b> dan membagikan kodenya; pemain lain membuka halaman ini di perangkatnya, masuk menu Online, lalu <b>gabung pakai kode itu</b>.</p>
           <div class="online-row">
             <button type="button" class="btn primary" id="btn-host">Buat Room</button>
             <input class="code-input" id="join-code" maxlength="4" placeholder="KODE" autocomplete="off" autocapitalize="characters" aria-label="Kode room untuk gabung" />
@@ -252,11 +370,20 @@
           <div class="room-code" id="room-code" hidden>····</div>
           <div class="net-status"><span class="net-dot" id="net-dot"></span><div id="net-status">Belum terhubung. Buat room atau gabung pakai kode temanmu.</div></div>
         </div>
+      </section>
+
+      <!-- ================= SELECT SCREEN ================= -->
+      <section id="screen-select" hidden>
+        <div class="select-head">
+          <button type="button" class="back-btn" id="btn-select-back">← Menu Utama</button>
+          <h1 id="select-title">Pilih Karakter</h1>
+          <p id="select-sub">Pilih karaktermu, lalu mulai bertarung. Pertandingan tampil layar penuh — di HP otomatis landscape.</p>
+        </div>
 
         <div class="select-grid">
           <div class="side-panel">
             <h2>Pemain 1 <span class="tag" id="p1-tag">W A D + J K L</span></h2>
-            <p class="sub">Karakter kamu. Di HP, kamu yang memegang tombol sentuh.</p>
+            <p class="sub" id="p1-sub">Karakter kamu. Di HP, kamu yang memegang tombol sentuh.</p>
             <div class="char-grid" id="grid-p1"></div>
           </div>
           <div class="side-panel">
@@ -290,7 +417,7 @@
             <div><span>Ultimate — meter harus penuh (P1 / P2)</span><span><kbd>L</kbd> <kbd>/</kbd></span></div>
             <div><span>Guard</span><span>tahan tombol <b>mundur</b></span></div>
           </div>
-          <p class="note">Menahan arah <b>mundur</b> (menjauhi lawan) membuat karaktermu guard: damage yang masuk berkurang 85% dan tidak terpental, tapi tetap ada chip damage kecil. Meter ultimate terisi setiap kamu memukul atau dipukul. Di HP, tombol sentuh muncul otomatis saat pertandingan dimulai — kiri untuk gerak &amp; lompat, kanan untuk tinju, tendang, dan ultimate. <b>Mode online:</b> kedua pemain membuka halaman ini di perangkat masing-masing dan memilih mode Online; tuan rumah membuat room dan membagikan kode 4 hurufnya, tamu gabung dengan kode itu. Selama online, perangkat tuan rumah yang menjalankan pertandingan dan perangkat tamu mengirim input — jadi koneksi internet kedua pihak harus aktif.</p>
+          <p class="note">Menahan arah <b>mundur</b> (menjauhi lawan) membuat karaktermu guard: damage yang masuk berkurang 85% dan tidak terpental, tapi tetap ada chip damage kecil. Meter ultimate terisi setiap kamu memukul atau dipukul. Di HP, tombol sentuh muncul otomatis saat pertandingan dimulai — kiri untuk gerak &amp; lompat, kanan untuk tinju, tendang, dan ultimate. <b>Mode online:</b> dari Main Menu, kedua pemain memilih Online — 2 Perangkat di perangkat masing-masing; tuan rumah membuat room dan membagikan kode 4 hurufnya, tamu gabung dengan kode itu. Setelah kedua pemain masuk room, layar otomatis pindah ke pemilihan karakter dan tuan rumah menekan Mulai. Selama online, perangkat tuan rumah yang menjalankan pertandingan dan perangkat tamu mengirim input — jadi koneksi internet kedua pihak harus aktif. Penonton bisa ikut masuk room yang sama lewat tombol Spectator di Main Menu.</p>
         </div>
       </section>
 
@@ -312,7 +439,14 @@
           </div>
         </div>
 
+        <div class="rotate-guide" id="rotate-guide" hidden>
+          <div><span class="ric">↻</span> <b>Putar HP kamu ke landscape.</b> Browser ini tidak bisa mengunci putaran layar otomatis, jadi putar perangkatmu ke samping untuk arena yang lebih lebar dan nyaman.</div>
+          <button type="button" class="btn" id="btn-rotate-fs">Layar Penuh</button>
+        </div>
+
         <div class="arena-wrap">
+          <div class="spec-badge" id="spec-badge" hidden>SPECTATOR — MODE NONTON</div>
+          <button type="button" class="pause-overlay-btn" id="btn-pause-overlay" aria-label="Jeda pertandingan">❚❚ Jeda</button>
           <canvas id="game" width="960" height="540" aria-label="Arena pertarungan stickman"></canvas>
           <div class="arena-banner" id="banner" hidden>
             <div class="big" id="banner-title">RONIN MENANG!</div>
@@ -345,9 +479,11 @@
         </div>
 
         <div class="fight-actions">
-          <button type="button" class="btn" id="btn-pause">Jeda</button>
+          <button type="button" class="btn" id="btn-pause">❚❚ Jeda</button>
+          <button type="button" class="btn" id="btn-fullscreen">Layar Penuh</button>
           <button type="button" class="btn" id="btn-restart">Ulang Match</button>
           <button type="button" class="btn" id="btn-quit">Ganti Karakter</button>
+          <button type="button" class="btn" id="btn-menu-fight">Menu Utama</button>
         </div>
       </section>
 
@@ -374,7 +510,7 @@
     function statPct(v, max){ return Math.max(8, Math.min(100, Math.round(v/max*100))); }
 
     /* ==================== STATE PILIHAN ==================== */
-    var mode = 'cpu';               // 'cpu' | '2p'
+    var mode = 'cpu';               // 'cpu' | '2p' | 'online' | 'spectator' | 'online-spectator'
     var selP1 = 'ronin', selP2 = 'ninja';
 
     var $ = function(id){ return document.getElementById(id); };
@@ -402,8 +538,17 @@
       });
     }
     function refreshGrids(){
-      buildGrid('grid-p1', selP1, function(id){ selP1 = id; refreshGrids(); blip(660, .05); });
-      buildGrid('grid-p2', selP2, function(id){ selP2 = id; refreshGrids(); blip(660, .05); });
+      buildGrid('grid-p1', selP1, function(id){ selP1 = id; refreshGrids(); blip(660, .05); broadcastCharPick(); });
+      buildGrid('grid-p2', selP2, function(id){
+        if (mode === 'online' || mode === 'online-spectator') { blip(220, .06); return; } /* karakter lawan dipilih dari perangkat lawan */
+        selP2 = id; refreshGrids(); blip(660, .05);
+      });
+    }
+    /* Di mode online, pilihan karakterku dikirim ke perangkat lawan (di sana tampil sebagai karakter lawan) */
+    function broadcastCharPick(){
+      if (mode !== 'online' || !net.conn || !net.conn.open) return;
+      if (net.role !== 'host' && net.role !== 'guest') return;
+      try { net.conn.send({ type:'charPick', char: selP1 }); } catch(e){}
     }
 
     /* Pose stickman statis untuk preview kartu */
@@ -417,21 +562,79 @@
     /* ==================== MODE ==================== */
     function setMode(m){
       mode = m;
-      $('online-panel').hidden = m !== 'online';
-      $('mode-cpu').setAttribute('aria-pressed', m==='cpu' ? 'true':'false');
-      $('mode-2p').setAttribute('aria-pressed', m==='2p' ? 'true':'false');
-      $('mode-online').setAttribute('aria-pressed', m==='online' ? 'true':'false');
-      var two = m === '2p', onl = m === 'online';
-      $('p2-title').textContent = onl ? 'Lawan Online' : (two ? 'Pemain 2' : 'Lawan CPU');
+      var two = m === '2p', onl = m === 'online', spec = m === 'spectator', ospec = m === 'online-spectator';
+      $('p2-title').textContent = onl ? 'Lawan Online' : (two ? 'Pemain 2' : (spec ? 'Petarung 2 (CPU)' : 'Lawan CPU'));
       $('p2-tag').textContent = onl ? 'PERANGKAT LAIN' : (two ? '← → ↑ + , . /' : 'KOMPUTER');
-      $('p2-sub').textContent = onl ? 'Di mode online, karakter lawan ditentukan dari perangkat lawan — pilihan di sini dipakai kalau kamu yang jadi tuan rumah dan lawan belum menentukan.' : (two ? 'Karakter pemain kedua — main berdua di keyboard / layar yang sama.' : 'Karakter yang dipakai komputer.');
-      $('diff-box').style.opacity = (two || onl) ? '.4' : '1';
-      $('diff').disabled = two || onl;
-      $('btn-start').textContent = onl ? 'MULAI — TUNGGU LAWAN TERSAMBUNG' : 'MULAI BERTARUNG';
+      $('p2-sub').textContent = onl ? 'Karakter lawan dipilih dari perangkat lawan dan tampil di sini otomatis — panel ini tidak bisa diklik.' : (two ? 'Karakter pemain kedua — main berdua di keyboard / layar yang sama.' : (spec ? 'Petarung kedua yang dikendalikan komputer untuk ditonton.' : 'Karakter yang dipakai komputer.'));
+      $('p1-sub').textContent = spec ? 'Petarung pertama yang dikendalikan komputer.' : (onl ? 'Karakter kamu — pilihanmu terkirim otomatis ke perangkat lawan.' : 'Karakter kamu. Di HP, kamu yang memegang tombol sentuh.');
+      $('diff-box').style.opacity = (two || onl || ospec) ? '.4' : '1';
+      $('diff').disabled = two || onl || ospec;
+      if (spec) {
+        $('select-title').textContent = 'Pilih Dua Petarung untuk Ditonton';
+        $('select-sub').textContent = 'Mode spectator: kedua stickman dikendalikan komputer. Pilih dua karakternya, lalu mulai nonton — pertandingan tampil layar penuh, di HP otomatis landscape.';
+        $('btn-start').textContent = 'MULAI NONTON';
+      } else if (onl) {
+        $('select-title').textContent = 'Pilih Karakter — Room ' + (net.code || '');
+        $('select-sub').textContent = net.role === 'host'
+          ? 'Kedua pemain sudah masuk room. Pilih karaktermu — pilihan lawan muncul otomatis di panel kanan. Kalau sudah siap, tekan Mulai Bertarung: pertandingan tampil layar penuh, di HP otomatis landscape.'
+          : 'Kedua pemain sudah masuk room. Pilih karaktermu — pilihan tuan rumah muncul otomatis di panel kanan. Pertandingan dimulai oleh tuan rumah dari layarnya.';
+        $('btn-start').textContent = net.role === 'host' ? 'MULAI BERTARUNG' : 'MENUNGGU TUAN RUMAH MEMULAI…';
+      } else {
+        $('select-title').textContent = 'Pilih Karakter';
+        $('select-sub').textContent = 'Pilih karaktermu, lalu mulai bertarung. Pertandingan tampil layar penuh — di HP otomatis landscape.';
+        $('btn-start').textContent = 'MULAI BERTARUNG';
+      }
     }
-    $('mode-cpu').addEventListener('click', function(){ setMode('cpu'); });
-    $('mode-2p').addEventListener('click', function(){ setMode('2p'); });
-    $('mode-online').addEventListener('click', function(){ setMode('online'); });
+
+    /* ---------- Navigasi layar: Menu → (Room) → Pilih Karakter → Bertarung ---------- */
+    function hideAllScreens(){
+      ['screen-menu', 'screen-lobby', 'screen-select', 'screen-fight'].forEach(function(id){ $(id).hidden = true; });
+    }
+    function showMenuScreen(){
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      exitGameFullscreen();
+      hideAllScreens();
+      $('screen-menu').hidden = false;
+      document.body.classList.remove('fighting');
+      window.scrollTo(0, 0);
+    }
+    function showLobbyScreen(asSpectator){
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      exitGameFullscreen();
+      setMode(asSpectator ? 'online-spectator' : 'online');
+      $('lobby-title').textContent = asSpectator ? 'Spectator — Room Online' : 'Room Online';
+      $('lobby-desc').textContent = asSpectator
+        ? 'Gabung ke room yang dibuat temanmu sebagai penonton. Begitu pertandingan di room itu dimulai (atau kalau sudah berjalan), kamu langsung menontonnya — tanpa ikut mengendalikan karakter.'
+        : 'Kedua pemain harus masuk room yang sama dulu. Setelah lawan tersambung, kalian otomatis lanjut ke pemilihan karakter — pertandingan dimulai dari sana oleh tuan rumah.';
+      $('lobby-steps').style.display = asSpectator ? 'none' : '';
+      $('online-panel-title').textContent = asSpectator ? 'Gabung Room sebagai Spectator' : 'Main Online — Kode Room';
+      $('btn-host').style.display = asSpectator ? 'none' : '';
+      $('btn-join').textContent = asSpectator ? 'Gabung sebagai Spectator' : 'Gabung Room';
+      hideAllScreens();
+      $('screen-lobby').hidden = false;
+      document.body.classList.remove('fighting');
+      window.scrollTo(0, 0);
+    }
+
+    /* ---------- Tombol Main Menu ---------- */
+    $('menu-cpu').addEventListener('click', function(){ audio(); setMode('cpu'); showSelectScreen(); });
+    $('menu-2p').addEventListener('click', function(){ audio(); setMode('2p'); showSelectScreen(); });
+    $('menu-online').addEventListener('click', function(){ audio(); showLobbyScreen(false); });
+    $('menu-spec').addEventListener('click', function(){
+      audio();
+      var p = $('spec-panel'), open = p.hidden;
+      p.hidden = !open;
+      $('menu-spec').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    $('spec-ai').addEventListener('click', function(){ audio(); setMode('spectator'); showSelectScreen(); });
+    $('spec-online').addEventListener('click', function(){ audio(); showLobbyScreen(true); });
+    $('btn-lobby-back').addEventListener('click', function(){ teardownNet(); netStatus('Belum terhubung. Buat room atau gabung pakai kode temanmu.', ''); showMenuScreen(); });
+    $('btn-select-back').addEventListener('click', function(){
+      if (mode === 'online' || mode === 'online-spectator') teardownNet();
+      showMenuScreen();
+    });
 
     /* ==================== AUDIO (synth kecil) ==================== */
     var AC = null;
@@ -500,14 +703,27 @@
       resetRound();
       updateHudNames();
       showFightScreen();
-      if (mode === 'online' && net.role === 'host' && net.conn && net.conn.open) {
-        try { net.conn.send({ type:'start', p1: selP1, p2: selP2 }); } catch(e){}
+      enterGameFullscreen();
+      if (mode === 'online' && net.role === 'host') {
+        [net.conn].concat(net.spectators).forEach(function(cn){
+          if (cn && cn.open) { try { cn.send({ type:'start', p1: selP1, p2: selP2 }); } catch(e){} }
+        });
       }
       paused = false; running = true; lastTs = 0;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
     }
     function updateHudNames(){
+      if (mode === 'spectator') {
+        $('hud-p1-name').textContent = P1.char.name + ' (CPU)';
+        $('hud-p2-name').textContent = P2.char.name + ' (CPU)';
+        return;
+      }
+      if (mode === 'online-spectator') {
+        $('hud-p1-name').textContent = P1.char.name + ' (PEMAIN 1)';
+        $('hud-p2-name').textContent = P2.char.name + ' (PEMAIN 2)';
+        return;
+      }
       if (mode === 'online') {
         var meHost = net.role !== 'guest';
         $('hud-p1-name').textContent = P1.char.name + (meHost ? ' (KAMU)' : ' (LAWAN)');
@@ -518,21 +734,62 @@
       $('hud-p2-name').textContent = P2.char.name + (mode==='cpu' ? ' (CPU)' : ' (P2)');
     }
     function showFightScreen(){
-      $('screen-select').hidden = true;
+      hideAllScreens();
       $('screen-fight').hidden = false;
       document.body.classList.add('fighting');
-      var touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+      var spectating = mode === 'spectator' || mode === 'online-spectator' || net.role === 'spectator';
+      var touch = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && !spectating;
       $('touch-controls').classList.toggle('on', touch);
+      $('spec-badge').hidden = !spectating;
       window.scrollTo(0, 0);
+      updateRotateGuide();
     }
     function showSelectScreen(){
       running = false;
       if (rafId) cancelAnimationFrame(rafId);
-      $('screen-fight').hidden = true;
+      exitGameFullscreen();
+      paused = false; $('pause-banner').hidden = true;
+      $('btn-pause').textContent = '❚❚ Jeda'; $('btn-pause-overlay').textContent = '❚❚ Jeda';
+      hideAllScreens();
       $('screen-select').hidden = false;
       document.body.classList.remove('fighting');
+      if (mode === 'online') setMode('online'); /* segarkan judul room & status tombol Mulai */
       window.scrollTo(0, 0);
     }
+
+    /* ==================== FULLSCREEN + AUTO LANDSCAPE ==================== */
+    var orientationLockFailed = false;
+    function isTouchDevice(){ return ('ontouchstart' in window) || navigator.maxTouchPoints > 0; }
+    function lockLandscape(){
+      try {
+        if (window.screen && screen.orientation && screen.orientation.lock) {
+          var r = screen.orientation.lock('landscape');
+          if (r && r.catch) r.catch(function(){ orientationLockFailed = true; updateRotateGuide(); });
+        } else orientationLockFailed = true; /* mis. iOS Safari tidak punya Orientation Lock */
+      } catch(e){ orientationLockFailed = true; }
+      updateRotateGuide();
+    }
+    function enterGameFullscreen(){
+      var el = document.documentElement, p = null;
+      try { p = el.requestFullscreen ? el.requestFullscreen() : null; } catch(e){ p = null; }
+      if (p && p.then) p.then(function(){ lockLandscape(); }).catch(function(){ lockLandscape(); });
+      else lockLandscape();
+      updateRotateGuide();
+    }
+    function exitGameFullscreen(){
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){}); } catch(e){}
+      try { if (window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e){}
+      var g = $('rotate-guide'); if (g) g.hidden = true;
+    }
+    function updateRotateGuide(){
+      var g = $('rotate-guide'); if (!g) return;
+      var portrait = window.matchMedia && window.matchMedia('(orientation: portrait)').matches;
+      var show = document.body.classList.contains('fighting') && isTouchDevice() && portrait;
+      g.hidden = !show;
+    }
+    window.addEventListener('resize', updateRotateGuide);
+    window.addEventListener('orientationchange', updateRotateGuide);
+    document.addEventListener('fullscreenchange', updateRotateGuide);
 
     /* ---------- Input keyboard ---------- */
     var keys = {};
@@ -564,6 +821,7 @@
 
     function gatherInputs(){
       if (!P1) return;
+      if (mode === 'spectator') { aiControl(P1, P2); aiControl(P2, P1); return; } /* spectator: dua-duanya CPU */
       P1.input.left  = !!(keys['p1.left']  || tc.left);
       P1.input.right = !!(keys['p1.right'] || tc.right);
       P1.input.jump  = !!(keys['p1.jump']  || tc.jump);
@@ -806,7 +1064,7 @@
       if (!lastTs) lastTs = ts;
       var dt = Math.min(50, ts - lastTs); lastTs = ts;
       if (paused) { render(ts); return; }
-      if (mode === 'online' && net.role === 'guest') { clientTick(ts, dt); render(ts); syncHud(); return; }
+      if ((mode === 'online' || mode === 'online-spectator') && (net.role === 'guest' || net.role === 'spectator')) { clientTick(ts, dt); render(ts); syncHud(); return; }
 
       if (match.freeze > 0) { match.freeze -= dt; render(ts); return; }
 
@@ -1150,7 +1408,7 @@
     /* ==================== ONLINE — peer-to-peer WebRTC (PeerJS cloud sebagai perantara sambungan) ==================== */
     var NET_PREFIX = 'muse-stickfight-v1-';
     var net = {
-      peer: null, conn: null, role: null, code: null,
+      peer: null, conn: null, role: null, code: null, spectators: [],
       remoteInput: { left:false, right:false, jump:false, punch:false, kick:false, ult:false },
       lastSend: 0, lastInputSend: 0, target: null
     };
@@ -1167,6 +1425,8 @@
     function teardownNet(){
       try { if (net.conn && net.conn.open) net.conn.send({ type:'bye' }); } catch(e){}
       try { if (net.conn) net.conn.close(); } catch(e){}
+      net.spectators.forEach(function(cn){ try { cn.close(); } catch(e){} });
+      net.spectators = [];
       try { if (net.peer) net.peer.destroy(); } catch(e){}
       net.peer = null; net.conn = null; net.role = null; net.code = null; net.target = null;
       net.remoteInput = { left:false, right:false, jump:false, punch:false, kick:false, ult:false };
@@ -1183,24 +1443,21 @@
       net.peer.on('open', function(){
         $('room-code').textContent = net.code; $('room-code').hidden = false;
         $('btn-leave').hidden = false; $('btn-host').disabled = true; $('btn-join').disabled = true;
-        netStatus('Room aktif. Bagikan kode di atas ke temanmu — pertandingan mulai otomatis saat dia gabung.', 'ok');
+        netStatus('Room aktif. Bagikan kode di atas ke temanmu — begitu dia gabung, kalian otomatis lanjut ke pemilihan karakter.', 'ok');
       });
-      net.peer.on('connection', function(conn){
-        if (net.conn && net.conn.open) { try { conn.close(); } catch(e){} return; }
-        net.conn = conn; wireConn(conn);
-      });
+      net.peer.on('connection', function(conn){ hostAcceptConn(conn); });
       net.peer.on('error', function(err){
         if (err && err.type === 'unavailable-id') { teardownNet(); hostRoom(); return; }
         netStatus('Koneksi bermasalah (' + (err && err.type ? err.type : 'error') + '). Coba buat room lagi.', 'err');
       });
     }
-    function joinRoom(){
+    function joinRoom(asSpectator){
       if (typeof window.Peer === 'undefined') { netStatus('Library koneksi online gagal dimuat — periksa internet lalu muat ulang halaman.', 'err'); return; }
       var code = $('join-code').value.trim().toUpperCase();
       if (code.length !== 4) { netStatus('Masukkan kode room 4 karakter dari temanmu dulu.', 'err'); return; }
       teardownNet();
-      net.role = 'guest'; net.code = code;
-      netStatus('Menyambung ke room ' + code + '…', '');
+      net.role = asSpectator ? 'spectator' : 'guest'; net.code = code;
+      netStatus('Menyambung ke room ' + code + (asSpectator ? ' sebagai spectator' : '') + '…', '');
       try { net.peer = new Peer(); } catch(e){ netStatus('Gagal memulai koneksi.', 'err'); return; }
       net.peer.on('open', function(){
         var conn = net.peer.connect(NET_PREFIX + code, { reliable: true });
@@ -1212,41 +1469,86 @@
         else netStatus('Koneksi bermasalah (' + (err && err.type ? err.type : 'error') + ').', 'err');
       });
     }
+    /* ---------- Sisi tuan rumah: bisa menerima 1 pemain + banyak spectator ---------- */
+    function hostAcceptConn(conn){
+      conn.on('data', function(d){ hostOnData(conn, d); });
+      conn.on('close', function(){
+        if (conn === net.conn) {
+          net.conn = null;
+          if (running || !$('screen-select').hidden) { showLobbyScreen(false); }
+          netStatus('Lawan terputus. Tunggu di lobby ini — lawan bisa gabung lagi pakai kode room yang sama, atau buat room baru.', 'err');
+        } else {
+          net.spectators = net.spectators.filter(function(c){ return c !== conn; });
+        }
+      });
+    }
+    function hostOnData(conn, d){
+      if (!d || !d.type) return;
+      if (d.type === 'joined') {
+        if (d.role === 'spectator') {
+          conn._role = 'spectator';
+          if (net.spectators.indexOf(conn) < 0) net.spectators.push(conn);
+          try { conn.send({ type:'specWelcome', inMatch: running && !!P1 }); } catch(e){}
+          if (running && P1) { try { conn.send({ type:'start', p1: P1.char.id, p2: P2.char.id }); } catch(e){} }
+          netStatus('Seorang spectator ikut menonton room ini.', 'ok');
+        } else {
+          if (net.conn && net.conn.open && net.conn !== conn) { try { conn.close(); } catch(e){} return; }
+          net.conn = conn; conn._role = 'player';
+          try { conn.send({ type:'roomReady' }); } catch(e){}
+          netStatus('Lawan masuk room! Lanjut ke pemilihan karakter…', 'ok');
+          showSelectScreen(); /* kedua pemain sudah di room → pemilihan karakter */
+        }
+        return;
+      }
+      if (conn !== net.conn) return;
+      if (d.type === 'input') net.remoteInput = d.i || net.remoteInput;
+      else if (d.type === 'charPick') { selP2 = charById(d.char).id; refreshGrids(); }
+      else if (d.type === 'rematch') startMatch();
+      else if (d.type === 'bye') {
+        net.conn = null;
+        showLobbyScreen(false);
+        netStatus('Lawan meninggalkan permainan. Room ditutup — buat room baru untuk main lagi.', 'err');
+        teardownNet();
+      }
+    }
+    /* ---------- Sisi tamu / spectator ---------- */
     function wireConn(conn){
       conn.on('open', function(){
         if (net.role === 'guest') {
-          try { conn.send({ type:'hello', char: selP1 }); } catch(e){}
-          netStatus('Tersambung! Menunggu tuan rumah memulai pertandingan…', 'ok');
-        } else {
-          netStatus('Lawan tersambung — menunggu pilihan karakternya…', 'ok');
+          try { conn.send({ type:'joined', role:'player' }); } catch(e){}
+          netStatus('Tersambung ke room! Kamu dibawa ke pemilihan karakter — tuan rumah yang menekan Mulai.', 'ok');
+        } else if (net.role === 'spectator') {
+          try { conn.send({ type:'joined', role:'spectator' }); } catch(e){}
+          netStatus('Tersambung sebagai spectator. Begitu pertandingan di room ini dimulai, kamu langsung menontonnya di sini.', 'ok');
         }
       });
       conn.on('data', onNetData);
       conn.on('close', function(){
         if (!net.peer) return;
-        netStatus('Lawan terputus. Buat room baru atau gabung lagi untuk main lagi.', 'err');
-        if (running) showSelectScreen();
+        var wasSpec = net.role === 'spectator';
         teardownNet();
+        showLobbyScreen(wasSpec);
+        netStatus('Koneksi ke room terputus. Gabung lagi pakai kode yang sama, atau kembali ke Menu Utama.', 'err');
       });
     }
     function onNetData(d){
       if (!d || !d.type) return;
-      if (d.type === 'hello' && net.role === 'host') {
+      if (d.type === 'roomReady' && net.role === 'guest') {
+        netStatus('Kedua pemain sudah masuk room — pilih karaktermu!', 'ok');
+        showSelectScreen(); /* kedua pemain sudah di room → pemilihan karakter */
+      } else if (d.type === 'charPick' && (net.role === 'guest' || net.role === 'host')) {
         selP2 = charById(d.char).id; refreshGrids();
-        netStatus('Lawan masuk sebagai ' + charById(d.char).name + ' — pertandingan dimulai!', 'ok');
-        startMatch();
-      } else if (d.type === 'input' && net.role === 'host') {
-        net.remoteInput = d.i || net.remoteInput;
-      } else if (d.type === 'start' && net.role === 'guest') {
+      } else if (d.type === 'specWelcome' && net.role === 'spectator') {
+        netStatus(d.inMatch ? 'Pertandingan sedang berjalan di room ini — selamat menonton!' : 'Kamu masuk sebagai spectator. Menunggu tuan rumah memulai pertandingan…', 'ok');
+      } else if (d.type === 'start' && (net.role === 'guest' || net.role === 'spectator')) {
         startClientMatch(d.p1, d.p2);
-      } else if (d.type === 'state' && net.role === 'guest') {
+      } else if (d.type === 'state' && (net.role === 'guest' || net.role === 'spectator')) {
         applyState(d);
-      } else if (d.type === 'rematch' && net.role === 'host') {
-        startMatch();
       } else if (d.type === 'bye') {
-        netStatus('Lawan meninggalkan permainan.', 'err');
-        if (running) showSelectScreen();
+        var wasSpec2 = net.role === 'spectator';
         teardownNet();
+        showLobbyScreen(wasSpec2);
+        netStatus('Tuan rumah meninggalkan room. Gabung room lain atau kembali ke Menu Utama.', 'err');
       }
     }
     function serFighter(f){
@@ -1256,15 +1558,16 @@
         atkT: f.atk ? Math.round(f.atk.t) : 0, wp: Math.round(f.walkPh * 100) / 100, st: f.state };
     }
     function broadcastState(ts){
-      if (!net.conn || !net.conn.open || !P1) return;
+      if (!P1) return;
+      var targets = [net.conn].concat(net.spectators).filter(function(c){ return c && c.open; });
+      if (!targets.length) return;
       if (ts - net.lastSend < 33) return;
       net.lastSend = ts;
-      try {
-        net.conn.send({ type:'state', p1: serFighter(P1), p2: serFighter(P2),
-          phase: match.phase, round: match.round, timeLeft: Math.round(match.timeLeft * 10) / 10,
-          roundLabel: match.roundLabel || '', shake: match.shake,
-          projs: projectiles.map(function(p){ return { x: Math.round(p.x), y: Math.round(p.y), vx: p.vx }; }) });
-      } catch(e){}
+      var payload = { type:'state', p1: serFighter(P1), p2: serFighter(P2),
+        phase: match.phase, round: match.round, timeLeft: Math.round(match.timeLeft * 10) / 10,
+        roundLabel: match.roundLabel || '', shake: match.shake,
+        projs: projectiles.map(function(p){ return { x: Math.round(p.x), y: Math.round(p.y), vx: p.vx }; }) };
+      targets.forEach(function(c){ try { c.send(payload); } catch(e){} });
     }
     function applyFighter(f, s, dt){
       f.x += (s.x - f.x) * .5; f.feetY += (s.y - f.feetY) * .5;
@@ -1287,14 +1590,14 @@
       if (d.phase === 'matchEnd' && $('banner').hidden) {
         var w = P1.wins >= 2 ? P1 : P2;
         $('banner-title').textContent = w.char.name + ' MENANG!';
-        $('banner-sub').textContent = 'Skor akhir — ' + P1.char.name + ' ' + P1.wins + ' : ' + P2.wins + ' ' + P2.char.name + (w === P2 ? ' · Kamu menang, Bos!' : ' · Kamu kalah kali ini — minta tanding ulang ke tuan rumah atau ketuk Tanding Ulang.');
+        $('banner-sub').textContent = 'Skor akhir — ' + P1.char.name + ' ' + P1.wins + ' : ' + P2.wins + ' ' + P2.char.name + (net.role === 'spectator' ? ' · Pertandingan selesai — menunggu tuan rumah memulai match berikutnya.' : (w === P2 ? ' · Kamu menang, Bos!' : ' · Kamu kalah kali ini — minta tanding ulang ke tuan rumah atau ketuk Tanding Ulang.'));
         $('banner').hidden = false;
       }
       if (d.phase !== 'matchEnd' && !$('banner').hidden && match.phase !== 'matchEnd') $('banner').hidden = true;
       if (d.phase === 'intro') $('banner').hidden = true;
     }
     function startClientMatch(p1id, p2id){
-      selP1 = charById(p2id).id; /* karakter tamu = P2 di sisi host */
+      if (net.role === 'guest') selP1 = charById(p2id).id; /* karakter tamu = P2 di sisi host */
       P1 = makeFighter(p1id, 300, true);
       P2 = makeFighter(p2id, 660, false);
       match.round = 1; match.winner = null;
@@ -1302,7 +1605,8 @@
       resetRound();
       updateHudNames();
       showFightScreen();
-      netStatus('Pertandingan dimulai — kamu bermain sebagai ' + P2.char.name + '.', 'ok');
+      enterGameFullscreen();
+      netStatus(net.role === 'spectator' ? 'Pertandingan dimulai — selamat menonton!' : 'Pertandingan dimulai — kamu bermain sebagai ' + P2.char.name + '.', 'ok');
       paused = false; running = true; lastTs = 0;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
@@ -1314,8 +1618,8 @@
         applyFighter(P1, net.target.p1, dt);
         applyFighter(P2, net.target.p2, dt);
       }
-      /* Kirim input sendiri ke host (tombol yang sama seperti Pemain 1) */
-      if (ts - net.lastInputSend >= 33 && net.conn && net.conn.open) {
+      /* Kirim input sendiri ke host (hanya pemain tamu; spectator tidak mengirim input) */
+      if (net.role === 'guest' && ts - net.lastInputSend >= 33 && net.conn && net.conn.open) {
         net.lastInputSend = ts;
         var inp = {
           left:  !!(keys['p1.left']  || tc.left),
@@ -1330,8 +1634,8 @@
       updateFx(dt);
     }
     $('btn-host').addEventListener('click', function(){ audio(); hostRoom(); });
-    $('btn-join').addEventListener('click', function(){ audio(); joinRoom(); });
-    $('btn-leave').addEventListener('click', function(){ teardownNet(); netStatus('Koneksi diputus. Buat room atau gabung pakai kode untuk main online.', ''); if (running) showSelectScreen(); });
+    $('btn-join').addEventListener('click', function(){ audio(); joinRoom(mode === 'online-spectator'); });
+    $('btn-leave').addEventListener('click', function(){ var wasRunning = running; teardownNet(); if (wasRunning) showLobbyScreen(mode === 'online-spectator'); netStatus('Koneksi diputus. Buat room atau gabung pakai kode untuk main online.', ''); });
     $('join-code').addEventListener('input', function(){ this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
 
     /* ==================== KONTROL UI ==================== */
@@ -1339,32 +1643,45 @@
       if (!running || match.phase === 'matchEnd') return;
       paused = !paused;
       $('pause-banner').hidden = !paused;
-      $('btn-pause').textContent = paused ? 'Lanjut' : 'Jeda';
+      $('btn-pause').textContent = paused ? '▶ Lanjut' : '❚❚ Jeda';
+      $('btn-pause-overlay').textContent = paused ? '▶ Lanjut' : '❚❚ Jeda';
     }
     $('btn-start').addEventListener('click', function(){
       audio(); blip(700, .1, 'square', .08);
       if (mode === 'online') {
         if (net.role === 'host' && net.conn && net.conn.open) startMatch();
-        else if (net.role === 'guest') netStatus('Kamu tamu di room ini — pertandingan dimulai oleh tuan rumah begitu koneksi siap. Kalau belum mulai, minta tuan rumah menekan Mulai.', '');
-        else netStatus('Belum terhubung — buat room dulu atau gabung pakai kode temanmu di panel online di atas.', 'err');
+        else if (net.role === 'guest') $('select-sub').textContent = 'Kamu sudah siap dengan karakter ' + charById(selP1).name + ' — pertandingan dimulai oleh tuan rumah dari layarnya. Tunggu sebentar, layar akan otomatis pindah ke arena fullscreen.';
+        else $('select-sub').textContent = 'Lawan belum ada di room. Kembali ke lobby room dan tunggu lawan gabung dulu — setelah dia masuk, layar ini muncul otomatis.';
         return;
       }
       startMatch();
     });
     $('btn-pause').addEventListener('click', togglePause);
+    $('btn-pause-overlay').addEventListener('click', togglePause);
     $('btn-resume').addEventListener('click', togglePause);
-    $('btn-restart').addEventListener('click', function(){ paused = false; $('pause-banner').hidden = true; $('btn-pause').textContent = 'Jeda'; requestRematch(); });
+    $('btn-fullscreen').addEventListener('click', function(){ audio(); enterGameFullscreen(); });
+    $('btn-rotate-fs').addEventListener('click', function(){ audio(); enterGameFullscreen(); });
+    $('btn-restart').addEventListener('click', function(){ paused = false; $('pause-banner').hidden = true; $('btn-pause').textContent = '❚❚ Jeda'; $('btn-pause-overlay').textContent = '❚❚ Jeda'; requestRematch(); });
     $('btn-rematch').addEventListener('click', function(){ requestRematch(); });
     function requestRematch(){
+      if (net.role === 'spectator') { $('banner').hidden = true; return; } /* spectator hanya menunggu match berikutnya */
       if (mode === 'online' && net.role === 'guest') {
         if (net.conn && net.conn.open) { try { net.conn.send({ type:'rematch' }); } catch(e){} $('banner').hidden = true; netStatus('Permintaan tanding ulang terkirim — menunggu tuan rumah memulai.', 'ok'); }
         return;
       }
       startMatch();
     }
-    $('btn-quit').addEventListener('click', showSelectScreen);
-    $('btn-quit2').addEventListener('click', showSelectScreen);
-    $('btn-change').addEventListener('click', showSelectScreen);
+    function quitToSetup(){
+      if (net.role === 'spectator' || mode === 'online-spectator') { showLobbyScreen(true); return; }
+      showSelectScreen();
+    }
+    $('btn-quit').addEventListener('click', quitToSetup);
+    $('btn-quit2').addEventListener('click', quitToSetup);
+    $('btn-change').addEventListener('click', quitToSetup);
+    $('btn-menu-fight').addEventListener('click', function(){
+      if (mode === 'online' || mode === 'online-spectator') teardownNet();
+      showMenuScreen();
+    });
     canvas.addEventListener('pointerdown', function(){ audio(); });
 
     refreshGrids();
